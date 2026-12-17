@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#15161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Paint Tracker">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>Paint Tracker</title>
+<meta name="claude:search" content="Paint Tracker is a mobile app for miniature painters to record paint recipes per army, unit and zone, with ordered steps, mixes and ratios. It includes a paint catalogue with cross-brand equivalents, a step-by-step painting mode and a shopping list. Dark workshop look, Spanish and English.">
+<style>
+:root{--bg:#141519;--s1:#1d1f25;--s2:#272a32;--s3:#323640;--tx:#ecedf1;--mu:#9a9fad;--ac:#e2a63c;--ac2:#f3c46e;--ok:#5fbf7f;--bad:#e0605a;--r:14px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+header.top{position:sticky;top:0;z-index:5;background:rgba(20,21,25,.94);backdrop-filter:blur(8px);padding:calc(10px + var(--safe-t)) 14px 10px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--s2)}
+header.top h1{font-size:19px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:none;border:0;padding:8px;border-radius:10px;font-size:20px;line-height:1;cursor:pointer;color:var(--tx)}
+.ib:active{background:var(--s2)}
+main{padding:12px 14px calc(96px + var(--safe-b));max-width:760px;margin:0 auto}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:rgba(29,31,37,.97);border-top:1px solid var(--s2);padding-bottom:var(--safe-b)}
+nav.tabs a{flex:1;text-align:center;padding:8px 2px 9px;color:var(--mu);text-decoration:none;font-size:11.5px}
+nav.tabs a span{display:block;font-size:21px;line-height:1.2}
+nav.tabs a.on{color:var(--ac)}
+.card{background:var(--s1);border-radius:var(--r);padding:12px;margin-bottom:10px;border:1px solid var(--s2)}
+.card.tap{cursor:pointer}.card.tap:active{background:var(--s2)}
+.row{display:flex;align-items:center;gap:10px}
+.grow{flex:1;min-width:0}
+.mu{color:var(--mu);font-size:14px}
+.small{font-size:13px}
+.t{font-weight:600}
+.ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{background:var(--s2);border:1px solid var(--s3);border-radius:12px;padding:10px 14px;cursor:pointer;font-weight:600}
+.btn:active{filter:brightness(1.2)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#1a1205}
+.btn.bad{background:transparent;border-color:var(--bad);color:var(--bad)}
+.btn.sm{padding:6px 10px;font-size:14px;border-radius:10px}
+.btn.blk{width:100%}
+.fab{position:fixed;right:16px;bottom:calc(76px + var(--safe-b));z-index:7;background:var(--ac);color:#1a1205;border:0;border-radius:28px;padding:14px 20px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid rgba(255,255,255,.18);flex:none;display:inline-block}
+.sw.lg{width:46px;height:46px}.sw.xl{width:84px;height:84px}
+.sws{display:flex;flex-wrap:wrap;gap:4px}
+.sws .sw{width:16px;height:16px;border-width:1px}
+.chip{display:inline-block;padding:3px 9px;border-radius:20px;font-size:12.5px;background:var(--s3);color:var(--tx);white-space:nowrap}
+.chip.st-done{background:#24432f;color:#9be3b2}.chip.st-painting{background:#4a3a18;color:var(--ac2)}.chip.st-primed{background:#2d3442}.chip.st-built{background:#33303d}
+.bar{height:6px;background:var(--s3);border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok)}
+.thumb{width:56px;height:56px;border-radius:10px;object-fit:cover;flex:none;background:var(--s2)}
+.cover{width:100%;height:120px;border-radius:10px;object-fit:cover;margin-bottom:8px;display:block}
+.photos{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.photos img{width:92px;height:92px;border-radius:10px;object-fit:cover;flex:none}
+.addph{width:92px;height:92px;border-radius:10px;border:2px dashed var(--s3);display:flex;align-items:center;justify-content:center;color:var(--mu);flex:none;cursor:pointer;background:none;font-size:28px}
+h2{font-size:15px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em;margin:18px 2px 8px;font-weight:600}
+.zone h3{margin:0;font-size:17px}
+.step{display:flex;gap:10px;padding:9px 0;border-top:1px solid var(--s2);cursor:pointer}
+.step:first-of-type{border-top:0}
+.step .n{width:24px;height:24px;border-radius:50%;background:var(--s3);font-size:13px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.step.done .n{background:var(--ok);color:#0d2416}
+.tech{font-weight:600;font-size:14.5px}
+.pl{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:3px}
+.empty{text-align:center;color:var(--mu);padding:36px 16px}
+.empty .big{font-size:44px;margin-bottom:6px}
+label.f{display:block;margin:10px 0 4px;color:var(--mu);font-size:13.5px}
+input.in,select.in,textarea.in{width:100%;background:var(--bg);border:1px solid var(--s3);border-radius:10px;padding:10px 12px;outline:none}
+input.in:focus,select.in:focus,textarea.in:focus{border-color:var(--ac)}
+textarea.in{min-height:70px;resize:vertical}
+.seg{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.seg button{background:var(--s2);border:1px solid var(--s3);border-radius:20px;padding:6px 12px;white-space:nowrap;cursor:pointer;font-size:14px}
+.seg button.on{background:var(--ac);border-color:var(--ac);color:#1a1205;font-weight:600}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:fi .15s}
+.sheet{background:var(--s1);width:100%;max-width:640px;max-height:92vh;border-radius:18px 18px 0 0;display:flex;flex-direction:column;animation:su .2s ease-out;padding-bottom:var(--safe-b)}
+.sheet .sh{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--s2)}
+.sheet .sh b{flex:1;font-size:17px}
+.sheet .sb{padding:6px 14px 14px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet .sf{display:flex;gap:8px;padding:10px 14px;border-top:1px solid var(--s2)}
+.sheet .sf .btn{flex:1}
+@keyframes su{from{transform:translateY(40px);opacity:.4}}@keyframes fi{from{opacity:0}}
+.plist .pi{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--s2);cursor:pointer}
+.plist .pi:active{background:var(--s2)}
+.tg{background:none;border:1px solid var(--s3);border-radius:9px;padding:5px 8px;cursor:pointer;font-size:14px;color:var(--mu);min-width:36px}
+.tg.on{border-color:var(--ok);color:var(--ok)}
+.tg.want.on{border-color:var(--ac);color:var(--ac)}
+.item{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--s3);border-radius:10px;padding:8px;margin-bottom:6px}
+.item input{width:56px;text-align:center;background:var(--s2);border:1px solid var(--s3);border-radius:8px;padding:6px 4px}
+.banner{background:#3b2f17;border:1px solid #6b5323;color:#f5d899;border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px;display:flex;gap:10px;align-items:center}
+.toast{position:fixed;left:50%;bottom:calc(90px + var(--safe-b));transform:translateX(-50%);background:#f0f0f3;color:#111;padding:10px 16px;border-radius:22px;z-index:40;font-size:14.5px;box-shadow:0 6px 20px rgba(0,0,0,.4);max-width:90vw;text-align:center}
+.pm{position:fixed;inset:0;z-index:15;background:var(--bg);display:flex;flex-direction:column;padding:calc(10px + var(--safe-t)) 16px calc(14px + var(--safe-b))}
+.pm .body{flex:1;overflow-y:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:10px 0}
+.pm .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.pm .dots i{width:10px;height:10px;border-radius:50%;background:var(--s3)}
+.pm .dots i.d{background:var(--ok)}.pm .dots i.c{outline:2px solid var(--ac);outline-offset:2px}
+.pm .tech{font-size:26px}
+.pm .pl{font-size:19px;justify-content:center}
+.pm img{max-width:100%;max-height:34vh;border-radius:12px}
+.pm .ctr{display:flex;gap:10px}.pm .ctr .btn{flex:1;padding:16px;font-size:17px}
+.mixbig{width:120px;height:120px;border-radius:50%;border:3px solid rgba(255,255,255,.2)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14.5px}
+.kv span:nth-child(odd){color:var(--mu)}
+a{color:var(--ac2)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<nav class="tabs" id="tabs"></nav>
+<script>
+"use strict";
+/* ---------- i18n ---------- */
+const I18N = {
+es:{app:"Paint Tracker",armies:"Ejércitos",paints:"Pinturas",shop:"Compra",settings:"Ajustes",newArmy:"Nuevo ejército",editArmy:"Editar ejército",name:"Nombre",faction:"Facción",game:"Sistema de juego",cover:"Foto de portada",save:"Guardar",cancel:"Cancelar",del:"Eliminar",units:"unidades",unit:"Unidad",newUnit:"Nueva unidad",editUnit:"Editar unidad",count:"Nº de miniaturas",startFrom:"Empezar desde",emptyStart:"Vacía (sin recetas)",prevUnit:"anterior",status:"Estado",zones:"Zonas",zone:"Zona",newZone:"Nueva zona",editZone:"Editar zona",zoneName:"Nombre de la zona (p. ej. Armadura, Piel, Peana)",refPhoto:"Foto de referencia",steps:"pasos",addStep:"Añadir paso",editStep:"Editar paso",newStep:"Nuevo paso",technique:"Técnica",paintsMix:"Pinturas / mezcla",addPaint:"Añadir pintura",parts:"partes",note:"Nota",photo:"Foto",paintMode:"Pintar",prev:"Anterior",next:"Siguiente",doneNext:"Hecho ✓",finish:"Terminar",reset:"Reiniciar",step:"Paso",of:"de",photos:"Fotos",duplicate:"Duplicar",moveUp:"Subir",moveDown:"Bajar",search:"Buscar pintura, marca o código…",all:"Todas",own:"Tengo",want:"Quiero",custom:"Propias",allBrands:"Todas las marcas",newPaint:"Pintura propia",brand:"Marca",set:"Gama",color:"Color",code:"Código",similar:"Equivalencias en otras marcas",usedIn:"Usada en",noResults:"Sin resultados",showing:"Mostrando",refine:"afina la búsqueda para ver más",shopTitle:"Lista de la compra",missing:"Te faltan para tus recetas",wishlist:"Lista de deseos",shareList:"Compartir lista",nothingMissing:"Tienes todas las pinturas de tus recetas.",markOwned:"Marcar como que la tengo",language:"Idioma",backup:"Copia de seguridad",exportBtn:"Exportar datos",importBtn:"Importar datos",lastBackup:"Última copia",never:"nunca",backupHint:"Tus datos solo están en este dispositivo. Exporta un archivo para guardarlo en Drive, iCloud o enviártelo.",backupWarn:"Hace tiempo que no haces copia de seguridad.",backupNow:"Exportar",imported:"Importado: {n} registros",importErr:"El archivo no es una copia válida de Paint Tracker",catalog:"Catálogo",catalogInfo:"{n} pinturas de {b} marcas. Datos de miniature-paints (licencia MIT).",wipe:"Borrar todos los datos",wipeConfirm:"¿Borrar TODOS tus ejércitos, unidades y pinturas de este dispositivo? No se puede deshacer.",confirmDel:"¿Eliminar «{x}»? No se puede deshacer.",noArmies:"Aún no tienes ejércitos",noArmiesHint:"Crea uno y añade sus unidades con sus recetas por zonas.",noUnits:"Sin unidades todavía",noUnitsHint:"Añade la primera. Las siguientes pueden copiar su receta.",noZones:"Añade una zona (armadura, piel, metal…) y sus pasos.",noSteps:"Sin pasos",pickPaint:"Elegir pintura",mix:"Mezcla",install:"Instalar en el móvil",installHint:"En Android: menú ⋮ › Instalar app. En iPhone: Compartir › Añadir a pantalla de inicio.",minis:"minis",copyOf:"copia",saved:"Guardado",about:"Acerca de",version:"Versión",offline:"Funciona sin conexión. Sin cuentas: los datos no salen de tu dispositivo.",required:"Pon un nombre",copied:"Copiado",resetDone:"¿Desmarcar todos los pasos de esta zona?",allDone:"¡Zona terminada!",otherArmy:"Otro ejército",storageErr:"No se pudo guardar (¿almacenamiento lleno?)",wantShort:"Deseada",mineFirst:"Tus pinturas primero"},
+en:{app:"Paint Tracker",armies:"Armies",paints:"Paints",shop:"Shopping",settings:"Settings",newArmy:"New army",editArmy:"Edit army",name:"Name",faction:"Faction",game:"Game system",cover:"Cover photo",save:"Save",cancel:"Cancel",del:"Delete",units:"units",unit:"Unit",newUnit:"New unit",editUnit:"Edit unit",count:"Number of minis",startFrom:"Start from",emptyStart:"Empty (no recipes)",prevUnit:"previous",status:"Status",zones:"Zones",zone:"Zone",newZone:"New zone",editZone:"Edit zone",zoneName:"Zone name (e.g. Armour, Skin, Base)",refPhoto:"Reference photo",steps:"steps",addStep:"Add step",editStep:"Edit step",newStep:"New step",technique:"Technique",paintsMix:"Paints / mix",addPaint:"Add paint",parts:"parts",note:"Note",photo:"Photo",paintMode:"Paint",prev:"Back",next:"Next",doneNext:"Done ✓",finish:"Finish",reset:"Reset",step:"Step",of:"of",photos:"Photos",duplicate:"Duplicate",moveUp:"Move up",moveDown:"Move down",search:"Search paint, brand or code…",all:"All",own:"Owned",want:"Wanted",custom:"Custom",allBrands:"All brands",newPaint:"Custom paint",brand:"Brand",set:"Range",color:"Colour",code:"Code",similar:"Equivalents in other brands",usedIn:"Used in",noResults:"No results",showing:"Showing",refine:"refine the search to see more",shopTitle:"Shopping list",missing:"Missing for your recipes",wishlist:"Wishlist",shareList:"Share list",nothingMissing:"You own every paint in your recipes.",markOwned:"Mark as owned",language:"Language",backup:"Backup",exportBtn:"Export data",importBtn:"Import data",lastBackup:"Last backup",never:"never",backupHint:"Your data lives only on this device. Export a file to keep it in Drive, iCloud or send it to yourself.",backupWarn:"It's been a while since your last backup.",backupNow:"Export",imported:"Imported: {n} records",importErr:"Not a valid Paint Tracker backup",catalog:"Catalogue",catalogInfo:"{n} paints from {b} brands. Data from miniature-paints (MIT licence).",wipe:"Delete all data",wipeConfirm:"Delete ALL your armies, units and paints from this device? This cannot be undone.",confirmDel:"Delete “{x}”? This cannot be undone.",noArmies:"No armies yet",noArmiesHint:"Create one and add its units with recipes per zone.",noUnits:"No units yet",noUnitsHint:"Add the first one. Later units can copy its recipe.",noZones:"Add a zone (armour, skin, metal…) and its steps.",noSteps:"No steps",pickPaint:"Pick a paint",mix:"Mix",install:"Install on your phone",installHint:"Android: menu ⋮ › Install app. iPhone: Share › Add to Home Screen.",minis:"minis",copyOf:"copy",saved:"Saved",about:"About",version:"Version",offline:"Works offline. No accounts: your data never leaves your device.",required:"Enter a name",copied:"Copied",resetDone:"Untick every step in this zone?",allDone:"Zone finished!",otherArmy:"Other army",storageErr:"Could not save (storage full?)",wantShort:"Wanted",mineFirst:"Your paints first"}
+};
+const TECH = {es:{primer:"Imprimación",base:"Capa base",wash:"Lavado / sombra",layer:"Capa",highlight:"Luz",edge:"Perfilado",drybrush:"Pincel seco",glaze:"Veladura",contrast:"Contrast / speedpaint",blend:"Fundido húmedo",airbrush:"Aerógrafo",stipple:"Punteado",weather:"Desgaste / efectos",basing:"Peana / textura",varnish:"Barniz",other:"Otro"},
+en:{primer:"Primer",base:"Basecoat",wash:"Wash / shade",layer:"Layer",highlight:"Highlight",edge:"Edge highlight",drybrush:"Drybrush",glaze:"Glaze",contrast:"Contrast / speedpaint",blend:"Wet blend",airbrush:"Airbrush",stipple:"Stipple",weather:"Weathering / effects",basing:"Basing / texture",varnish:"Varnish",other:"Other"}};
+const STATUS = {es:{unbuilt:"Sin montar",built:"Montada",primed:"Imprimada",painting:"Pintando",done:"Terminada"},en:{unbuilt:"Unbuilt",built:"Built",primed:"Primed",painting:"Painting",done:"Done"}};
+const STATUS_KEYS = ["unbuilt","built","primed","painting","done"];
+const VERSION = "1.0.0";
+const LS = {get(k,d){try{const v=localStorage.getItem("pt."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pt."+k,JSON.stringify(v))}catch(e){}}};
+let LANG = LS.get("lang", (navigator.language||"es").toLowerCase().startsWith("es")?"es":"en");
+const t = (k,vars)=>{let s=(I18N[LANG]&&I18N[LANG][k])||I18N.es[k]||k; if(vars) for(const v in vars) s=s.replace("{"+v+"}",vars[v]); return s;};
+const partsW = n=>(+n===1?(LANG==="es"?"parte":"part"):t("parts"));
+const tech = k=>TECH[LANG][k]||k, stat = k=>STATUS[LANG][k]||k;
+
+/* ---------- utils ---------- */
+const $ = (s,el=document)=>el.querySelector(s);
+const esc = s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const uid = ()=>(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2));
+const norm = s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const clone = o=>JSON.parse(JSON.stringify(o));
+function toast(msg){const d=document.createElement("div");d.className="toast";d.textContent=msg;document.body.appendChild(d);setTimeout(()=>d.remove(),2200);}
+function hexRgb(h){h=(h||"888888").replace("#","");return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)];}
+function rgbHex(r){return r.map(x=>Math.max(0,Math.min(255,Math.round(x))).toString(16).padStart(2,"0")).join("").toUpperCase();}
+function lab(hex){let [r,g,b]=hexRgb(hex).map(v=>{v/=255;return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92});
+ let x=(r*0.4124+g*0.3576+b*0.1805)/0.95047,y=r*0.2126+g*0.7152+b*0.0722,z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;
+ const f=v=>v>0.008856?Math.cbrt(v):7.787*v+16/116;x=f(x);y=f(y);z=f(z);return [116*y-16,500*(x-y),200*(y-z)];}
+const swHtml = (hex,cls="")=>`<span class="sw ${cls}" style="background:#${esc(hex)}"></span>`;
+function fmtDate(ts){if(!ts) return t("never");return new Date(ts).toLocaleDateString(LANG==="es"?"es-ES":"en-GB",{day:"numeric",month:"short",year:"numeric"});}
+function pickImage(max=1100){return new Promise(res=>{const i=document.createElement("input");i.type="file";i.accept="image/*";
+ i.onchange=()=>{const f=i.files&&i.files[0];if(!f) return res(null);const url=URL.createObjectURL(f);const img=new Image();
+  img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement("canvas");c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);
+   c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);res(c.toDataURL("image/jpeg",0.8));};
+  img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url;};i.click();});}
+
+/* ---------- storage: in-memory state, write-through to IndexedDB ---------- */
+const STORES=["armies","units","paints","inv","tomb"];
+const S={}; STORES.forEach(s=>S[s]=new Map());
+let idb=null;
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open("paint-tracker",1);
+ r.onupgradeneeded=()=>{const d=r.result;STORES.forEach(s=>{if(!d.objectStoreNames.contains(s)) d.createObjectStore(s,{keyPath:"id"})})};
+ r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null)}});}
+function idbAll(store){return new Promise(res=>{try{const q=idb.transaction(store).objectStore(store).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}});}
+function idbOp(store,fn){if(!idb) return;try{const tx=idb.transaction(store,"readwrite");fn(tx.objectStore(store));tx.onerror=()=>toast(t("storageErr"));}catch(e){toast(t("storageErr"))}}
+function put(store,obj,touch=true){if(touch) obj.updatedAt=Date.now();S[store].set(obj.id,obj);idbOp(store,os=>os.put(obj));askPersist();}
+function remove(store,id){S[store].delete(id);idbOp(store,os=>os.delete(id));const tb={id:store+":"+id,store,ref:id,at:Date.now()};S.tomb.set(tb.id,tb);idbOp("tomb",os=>os.put(tb));}
+let persistAsked=false;function askPersist(){if(persistAsked) return;persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+async function loadAll(){idb=await idbOpen();if(!idb) return;for(const s of STORES){(await idbAll(s)).forEach(o=>S[s].set(o.id,o));}}
+
+/* ---------- catalogue ---------- */
+const CAT={brands:[],list:[],byKey:new Map()};
+async function loadCatalog(){let data=window.PAINTS_INLINE;
+ if(!data){try{data=await (await fetch("paints.json")).json()}catch(e){data={brands:[],paints:[]}}}
+ CAT.brands=data.brands;CAT.list=data.paints.map(p=>{const o={key:data.brands[p[0]]+"|"+p[1]+"|"+p[3],brand:data.brands[p[0]],name:p[1],code:p[2],set:p[3],hex:p[4]};o.q=norm(o.name+" "+o.brand+" "+o.set+" "+o.code);return o;});
+ CAT.list.forEach(o=>CAT.byKey.set(o.key,o));}
+function getPaint(key){if(!key) return null;if(key.startsWith("u:")){const c=S.paints.get(key);if(c) return {key,brand:c.brand||t("custom"),name:c.name,set:c.set||"",code:"",hex:c.hex,custom:true};}
+ const p=CAT.byKey.get(key);if(p) return p;const parts=key.split("|");return {key,brand:parts[0]||"?",name:parts[1]||key,set:parts[2]||"",code:"",hex:"777777",missing:true};}
+function allPaints(){const cus=[...S.paints.values()].map(c=>{const p=getPaint(c.id);p.q=norm(p.name+" "+p.brand+" "+p.set);return p;});return cus.concat(CAT.list);}
+const inv = key=>S.inv.get(key)||{};
+function setInv(key,field,val){const o=Object.assign({id:key},S.inv.get(key)||{});o[field]=val;if(field==="own"&&val) o.want=false;put("inv",o);}
+function mixHex(items){const its=(items||[]).filter(i=>i.paint);if(!its.length) return null;let tot=0,acc=[0,0,0];
+ its.forEach(i=>{const w=Math.max(0.01,+i.parts||1);tot+=w;hexRgb(getPaint(i.paint).hex).forEach((v,k)=>acc[k]+=v*v*w)});return rgbHex(acc.map(v=>Math.sqrt(v/tot)));}
+function similar(p,n=6){const L=p.lab||(p.lab=lab(p.hex));const out=[];for(const o of CAT.list){if(o.brand===p.brand) continue;const l=o.lab||(o.lab=lab(o.hex));
+ const d=Math.hypot(L[0]-l[0],L[1]-l[1],L[2]-l[2]);if(out.length<n||d<out[out.length-1].d){out.push({p:o,d});out.sort((a,b)=>a.d-b.d);if(out.length>n) out.pop();}}return out;}
+
+/* ---------- data helpers ---------- */
+const armies = ()=>[...S.armies.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+const unitsOf = aid=>[...S.units.values()].filter(u=>u.armyId===aid).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
+function unitPaints(u){const s=new Set();(u.zones||[]).forEach(z=>(z.steps||[]).forEach(st=>(st.items||[]).forEach(i=>i.paint&&s.add(i.paint))));return [...s];}
+function armyProgress(aid){const us=unitsOf(aid);let tot=0,done=0;us.forEach(u=>{const c=Math.max(1,+u.count||1);tot+=c;if(u.status==="done") done+=c;});return {tot,done,pct:tot?done/tot:0,n:us.length};}
+function stepLine(st){return (st.items||[]).filter(i=>i.paint).map(i=>{const p=getPaint(i.paint);return `<div class="pl">${swHtml(p.hex)}<span class="ell">${esc(p.name)}</span><span class="mu small ell">${esc(p.brand)}${p.set?" "+esc(p.set):""}${(st.items.length>1)?" · "+esc(i.parts||1)+" "+partsW(i.parts):""}</span></div>`}).join("");}
+
+/* ---------- sheets ---------- */
+let sheetStack=[];
+function openSheet({title,body,foot,onMount,wide}){const ov=document.createElement("div");ov.className="ov";
+ ov.innerHTML=`<div class="sheet"><div class="sh"><b>${esc(title)}</b><button class="ib" data-x>✕</button></div><div class="sb">${body}</div>${foot?`<div class="sf">${foot}</div>`:""}</div>`;
+ const close=()=>{ov.remove();sheetStack=sheetStack.filter(x=>x!==ov);};ov.close=close;
+ ov.addEventListener("click",e=>{if(e.target===ov||e.target.closest("[data-x]")) close();});
+ document.body.appendChild(ov);sheetStack.push(ov);if(onMount) onMount(ov,close);return ov;}
+
+/* ---------- router ---------- */
+let wakeLock=null;
+function nav(h){location.hash=h;}
+function route(){const h=location.hash.replace(/^#\/?/,"");const [v,a,b]=h.split("/");
+ releaseWake();const app=$("#app");app.onclick=null;app.innerHTML="";
+ if(v==="army"&&S.armies.has(a)) viewArmy(a);
+ else if(v==="unit"&&S.units.has(a)) viewUnit(a);
+ else if(v==="paint"&&S.units.has(a)) viewPaintMode(a,b);
+ else if(v==="paints") viewPaints();
+ else if(v==="shop") viewShop();
+ else if(v==="settings") viewSettings();
+ else viewHome();
+ renderTabs(v==="paints"?"paints":v==="shop"?"shop":v==="settings"?"settings":"home");window.scrollTo(0,0);}
+function renderTabs(on){const tb=[["home","🛡️",t("armies"),"#/"],["paints","🎨",t("paints"),"#/paints"],["shop","🛒",t("shop"),"#/shop"],["settings","⚙️",t("settings"),"#/settings"]];
+ $("#tabs").innerHTML=tb.map(x=>`<a href="${x[3]}" class="${x[0]===on?"on":""}"><span>${x[1]}</span>${esc(x[2])}</a>`).join("");$("#tabs").style.display="flex";}
+function header(title,back,extra=""){return `<header class="top">${back?`<button class="ib" onclick="nav('${back}')" aria-label="back">←</button>`:""}<h1>${esc(title)}</h1>${extra}</header>`;}
+
+/* ---------- views ---------- */
+function backupBanner(){const last=LS.get("lastExport",0);const first=Math.min(...[...S.units.values()].map(u=>u.createdAt||Date.now()),Date.now());if(!S.units.size||Date.now()-Math.max(last,first)<14*864e5) return "";
+ return `<div class="banner"><span class="grow">💾 ${esc(t("backupWarn"))}</span><button class="btn sm pri" onclick="A.exportData()">${esc(t("backupNow"))}</button></div>`;}
+function viewHome(){const as=armies();let h=header(t("app"))+"<main>"+backupBanner();
+ if(!as.length) h+=`<div class="empty"><div class="big">🖌️</div><div class="t">${esc(t("noArmies"))}</div><div class="mu">${esc(t("noArmiesHint"))}</div></div>`;
+ as.forEach(a=>{const pr=armyProgress(a.id);const ps=new Set();unitsOf(a.id).forEach(u=>unitPaints(u).forEach(k=>ps.add(k)));
+  h+=`<div class="card tap" onclick="nav('#/army/${a.id}')">${a.cover?`<img class="cover" src="${a.cover}" alt="">`:""}
+  <div class="row"><div class="grow"><div class="t ell">${esc(a.name)}</div><div class="mu ell">${esc([a.faction,a.game].filter(Boolean).join(" · "))||"&nbsp;"}</div></div>
+  <div class="mu small">${pr.n} ${esc(t("units"))}</div></div>
+  <div class="sws" style="margin:8px 0">${[...ps].slice(0,16).map(k=>swHtml(getPaint(k).hex)).join("")}</div>
+  <div class="row"><div class="bar grow"><i style="width:${Math.round(pr.pct*100)}%"></i></div><span class="mu small">${pr.done}/${pr.tot} ${esc(t("minis"))}</span></div></div>`;});
+ h+=`</main><button class="fab" onclick="A.armyForm()">＋ ${esc(t("newArmy"))}</button>`;$("#app").innerHTML=h;}
+
+function viewArmy(aid){const a=S.armies.get(aid);const us=unitsOf(aid);
+ let h=header(a.name,"#/",`<button class="ib" onclick="A.armyForm('${aid}')" aria-label="edit">✎</button>`)+"<main>";
+ if(a.faction||a.game) h+=`<div class="mu" style="margin:0 2px 8px">${esc([a.faction,a.game].filter(Boolean).join(" · "))}</div>`;
+ if(!us.length) h+=`<div class="empty"><div class="big">⚔️</div><div class="t">${esc(t("noUnits"))}</div><div class="mu">${esc(t("noUnitsHint"))}</div></div>`;
+ us.forEach(u=>{const ps=unitPaints(u);h+=`<div class="card tap" onclick="nav('#/unit/${u.id}')"><div class="row">
+  ${u.photos&&u.photos[0]?`<img class="thumb" src="${u.photos[0]}" alt="">`:`<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:24px">🗿</div>`}
+  <div class="grow"><div class="t ell">${esc(u.name)} <span class="mu small">×${esc(u.count||1)}</span></div>
+  <div class="mu small">${(u.zones||[]).length} ${esc(t("zones").toLowerCase())}</div>
+  <div class="sws" style="margin-top:5px">${ps.slice(0,14).map(k=>swHtml(getPaint(k).hex)).join("")}</div></div>
+  <span class="chip st-${u.status||"unbuilt"}">${esc(stat(u.status||"unbuilt"))}</span></div></div>`;});
+ h+=`</main><button class="fab" onclick="A.unitForm('${aid}')">＋ ${esc(t("newUnit"))}</button>`;$("#app").innerHTML=h;}
+
+function viewUnit(id){const u=S.units.get(id);const a=S.armies.get(u.armyId);
+ let h=header(u.name,"#/army/"+u.armyId,`<button class="ib" onclick="A.unitMenu('${id}')" aria-label="menu">⋯</button>`)+"<main>";
+ h+=`<div class="mu" style="margin:0 2px 8px">${esc(a?a.name:"")} · ×${esc(u.count||1)} ${esc(t("minis"))}</div>`;
+ h+=`<div class="seg">${STATUS_KEYS.map(s=>`<button class="${(u.status||"unbuilt")===s?"on":""}" onclick="A.setStatus('${id}','${s}')">${esc(stat(s))}</button>`).join("")}</div>`;
+ h+=`<h2>${esc(t("photos"))}</h2><div class="photos">${(u.photos||[]).map((p,i)=>`<img src="${p}" alt="" onclick="A.photoView('${id}',${i})">`).join("")}<button class="addph" onclick="A.addPhoto('${id}')">＋</button></div>`;
+ h+=`<h2>${esc(t("zones"))}</h2>`;
+ if(!(u.zones||[]).length) h+=`<div class="card mu">${esc(t("noZones"))}</div>`;
+ (u.zones||[]).forEach(z=>{const steps=z.steps||[];const done=steps.filter(s=>s.done).length;
+  h+=`<div class="card zone"><div class="row" style="margin-bottom:6px">${z.photo?`<img class="thumb" style="width:44px;height:44px" src="${z.photo}" alt="">`:""}
+  <div class="grow"><h3 class="ell">${esc(z.name)}</h3><div class="mu small">${steps.length} ${esc(t("steps"))}${done?` · ${done}/${steps.length} ✓`:""}</div></div>
+  <button class="ib" onclick="A.zoneForm('${id}','${z.id}')" aria-label="edit">✎</button>
+  ${steps.length?`<button class="btn sm pri" onclick="nav('#/paint/${id}/${z.id}')">▶ ${esc(t("paintMode"))}</button>`:""}</div>`;
+  steps.forEach((st,i)=>{h+=`<div class="step ${st.done?"done":""}" onclick="A.stepForm('${id}','${z.id}','${st.id}')"><div class="n">${i+1}</div><div class="grow"><div class="tech">${esc(tech(st.technique))}${(st.items||[]).filter(x=>x.paint).length>1?` <span class="mu small">· ${esc(t("mix"))}</span> ${swHtml(mixHex(st.items))}`:""}</div>${stepLine(st)}${st.note?`<div class="mu small" style="margin-top:3px">${esc(st.note)}</div>`:""}</div>${st.photo?`<img class="thumb" style="width:40px;height:40px" src="${st.photo}" alt="">`:""}</div>`;});
+  h+=`<button class="btn sm" style="margin-top:8px" onclick="A.stepForm('${id}','${z.id}')">＋ ${esc(t("addStep"))}</button></div>`;});
+ h+=`<button class="btn blk" onclick="A.zoneForm('${id}')">＋ ${esc(t("newZone"))}</button></main>`;$("#app").innerHTML=h;}
+
+function viewPaintMode(uid_,zid){const u=S.units.get(uid_);const z=(u.zones||[]).find(x=>x.id===zid);if(!z||!(z.steps||[]).length) return nav("#/unit/"+uid_);
+ $("#tabs").style.display="none";requestWake();
+ let i=z.steps.findIndex(s=>!s.done);if(i<0) i=z.steps.length-1;
+ const draw=()=>{const st=z.steps[i];const n=z.steps.length;const its=(st.items||[]).filter(x=>x.paint);const mh=mixHex(its);
+  $("#app").innerHTML=`<div class="pm"><div class="row"><button class="ib" onclick="nav('#/unit/${uid_}')">✕</button><div class="grow t ell">${esc(u.name)} · ${esc(z.name)}</div><button class="btn sm" onclick="A.pmReset()">${esc(t("reset"))}</button></div>
+  <div class="dots">${z.steps.map((s,k)=>`<i class="${s.done?"d":""} ${k===i?"c":""}"></i>`).join("")}</div>
+  <div class="body"><div class="mu">${esc(t("step"))} ${i+1} ${esc(t("of"))} ${n}</div><div class="tech">${esc(tech(st.technique))}</div>
+  ${mh?`<div class="mixbig" style="background:#${mh}"></div>`:""}
+  <div>${its.map(x=>{const p=getPaint(x.paint);return `<div class="pl">${swHtml(p.hex,"lg")}<div style="text-align:left"><div class="t">${esc(p.name)}${its.length>1?` · ${esc(x.parts||1)} ${esc(partsW(x.parts))}`:""}</div><div class="mu small">${esc(p.brand)} ${esc(p.set)}</div></div></div>`}).join("")}</div>
+  ${st.note?`<div style="font-size:17px;max-width:520px">${esc(st.note)}</div>`:""}${st.photo?`<img src="${st.photo}" alt="">`:z.photo?`<img src="${z.photo}" alt="">`:""}</div>
+  <div class="ctr"><button class="btn" ${i===0?"disabled style='opacity:.4'":""} onclick="A.pmGo(-1)">← ${esc(t("prev"))}</button><button class="btn pri" onclick="A.pmDone()">${esc(i===n-1?t("finish"):t("doneNext"))}</button></div></div>`;};
+ A.pmGo=d=>{i=Math.max(0,Math.min(z.steps.length-1,i+d));draw();};
+ A.pmDone=()=>{z.steps[i].done=true;put("units",u);if(i<z.steps.length-1){i++;draw();}else{toast(t("allDone"));nav("#/unit/"+uid_);}};
+ A.pmReset=async()=>{if(!(await askConfirm(t("resetDone")))) return;z.steps.forEach(s=>s.done=false);put("units",u);i=0;draw();};
+ draw();}
+async function requestWake(){try{if(navigator.wakeLock) wakeLock=await navigator.wakeLock.request("screen");}catch(e){}}
+function releaseWake(){try{wakeLock&&wakeLock.release();}catch(e){}wakeLock=null;}
+
+let pFilter={q:"",mode:"all",brand:""};
+function viewPaints(){let h=header(t("paints"),"",`<button class="ib" onclick="A.customPaintForm()" aria-label="new">＋</button>`)+`<main>
+ <input class="in" id="pq" placeholder="${esc(t("search"))}" value="${esc(pFilter.q)}" autocomplete="off">
+ <div class="seg" style="margin-top:8px">${["all","own","want","custom"].map(m=>`<button class="${pFilter.mode===m?"on":""}" data-m="${m}">${esc(t(m))}</button>`).join("")}</div>
+ <select class="in" id="pb"><option value="">${esc(t("allBrands"))}</option>${[...new Set(CAT.brands)].sort().map(b=>`<option ${pFilter.brand===b?"selected":""}>${esc(b)}</option>`).join("")}</select>
+ <div class="plist" id="pl" style="margin-top:8px"></div></main>`;$("#app").innerHTML=h;
+ const draw=()=>{$("#pl").innerHTML=paintListHtml(filterPaints(pFilter),true);};
+ $("#pq").oninput=e=>{pFilter.q=e.target.value;draw();};$("#pb").onchange=e=>{pFilter.brand=e.target.value;draw();};
+ document.querySelectorAll(".seg [data-m]").forEach(b=>b.onclick=()=>{pFilter.mode=b.dataset.m;viewPaints();});
+ $("#pl").onclick=e=>{const tg=e.target.closest("[data-tg]");const row=e.target.closest("[data-k]");if(!row) return;const k=row.dataset.k;
+  if(tg){const f=tg.dataset.tg;setInv(k,f,!inv(k)[f]);draw();return;}A.paintDetail(k,draw);};draw();}
+function filterPaints(f,limit=150){const toks=norm(f.q).split(/\s+/).filter(Boolean);const res=[];let total=0;
+ const src=f.mode==="custom"?allPaints().filter(p=>p.custom):allPaints();
+ for(const p of src){if(f.brand&&p.brand!==f.brand) continue;const iv=inv(p.key);if(f.mode==="own"&&!iv.own) continue;if(f.mode==="want"&&!iv.want) continue;
+  if(toks.length&&!toks.every(x=>p.q.includes(x))) continue;total++;if(res.length<limit) res.push(p);}
+ if(f.ownFirst) res.sort((a,b)=>(inv(b.key).own?1:0)-(inv(a.key).own?1:0));
+ return {res,total};}
+function paintListHtml({res,total},toggles){if(!res.length) return `<div class="empty mu">${esc(t("noResults"))}</div>`;
+ return res.map(p=>{const iv=inv(p.key);return `<div class="pi" data-k="${esc(p.key)}">${swHtml(p.hex)}<div class="grow"><div class="ell">${esc(p.name)}</div><div class="mu small ell">${esc(p.brand)}${p.set?" · "+esc(p.set):""}${p.code?" · "+esc(p.code):""}</div></div>
+ ${toggles?`<button class="tg want ${iv.want?"on":""}" data-tg="want" aria-label="${esc(t("want"))}">★</button><button class="tg ${iv.own?"on":""}" data-tg="own" aria-label="${esc(t("own"))}">✓</button>`:(iv.own?`<span class="chip" style="color:var(--ok)">✓</span>`:"")}</div>`}).join("")
+ +(total>res.length?`<div class="mu small" style="padding:10px 2px">${esc(t("showing"))} ${res.length} / ${total} — ${esc(t("refine"))}</div>`:"");}
+
+function viewShop(){const miss=new Map();
+ for(const u of S.units.values()){const a=S.armies.get(u.armyId);unitPaints(u).forEach(k=>{if(inv(k).own) return;if(!miss.has(k)) miss.set(k,new Set());miss.get(k).add((a?a.name+" › ":"")+u.name);});}
+ const wants=[...S.inv.values()].filter(x=>x.want&&!x.own&&!miss.has(x.id)).map(x=>x.id);
+ let h=header(t("shopTitle"),"",(miss.size||wants.length)?`<button class="ib" onclick="A.shareShop()" aria-label="share">⇪</button>`:"")+"<main>";
+ h+=`<h2>${esc(t("missing"))} (${miss.size})</h2>`;
+ if(!miss.size) h+=`<div class="card mu">${esc(t("nothingMissing"))}</div>`;
+ const byBrand=[...miss.keys()].map(getPaint).sort((a,b)=>(a.brand+a.name).localeCompare(b.brand+b.name));
+ byBrand.forEach(p=>{h+=`<div class="card row">${swHtml(p.hex,"lg")}<div class="grow"><div class="t ell">${esc(p.name)}</div><div class="mu small ell">${esc(p.brand)} ${esc(p.set)}</div><div class="mu small ell">${esc([...miss.get(p.key)].join(", "))}</div></div><button class="tg" data-own="${esc(p.key)}" aria-label="${esc(t("markOwned"))}">✓</button></div>`;});
+ if(wants.length){h+=`<h2>${esc(t("wishlist"))} (${wants.length})</h2>`;wants.map(getPaint).forEach(p=>{h+=`<div class="card row">${swHtml(p.hex,"lg")}<div class="grow"><div class="t ell">${esc(p.name)}</div><div class="mu small ell">${esc(p.brand)} ${esc(p.set)}</div></div><button class="tg" data-own="${esc(p.key)}" aria-label="${esc(t("markOwned"))}">✓</button></div>`;});}
+ h+="</main>";$("#app").innerHTML=h;$("#app").onclick=e=>{const b=e.target.closest("[data-own]");if(b) A.ownShop(b.dataset.own);};A._shop={miss:byBrand,wants:wants.map(getPaint)};}
+
+function viewSettings(){const last=LS.get("lastExport",0);
+ let h=header(t("settings"))+`<main>
+ <h2>${esc(t("language"))}</h2><div class="seg"><button class="${LANG==="es"?"on":""}" onclick="A.lang('es')">Español</button><button class="${LANG==="en"?"on":""}" onclick="A.lang('en')">English</button></div>
+ <h2>${esc(t("backup"))}</h2><div class="card"><div class="mu" style="margin-bottom:8px">${esc(t("backupHint"))}</div><div class="mu small" style="margin-bottom:10px">${esc(t("lastBackup"))}: ${esc(fmtDate(last))}</div>
+ <div class="row"><button class="btn pri grow" onclick="A.exportData()">⬇ ${esc(t("exportBtn"))}</button><button class="btn grow" onclick="A.importData()">⬆ ${esc(t("importBtn"))}</button></div></div>
+ <h2>${esc(t("install"))}</h2><div class="card mu">${esc(t("installHint"))}</div>
+ <h2>${esc(t("about"))}</h2><div class="card"><div class="kv"><span>${esc(t("version"))}</span><span>${VERSION}</span><span>${esc(t("catalog"))}</span><span>${esc(t("catalogInfo",{n:CAT.list.length.toLocaleString(),b:CAT.brands.length}))} <a href="https://github.com/Arcturus5404/miniature-paints" target="_blank" rel="noopener">GitHub</a></span></div><div class="mu small" style="margin-top:8px">${esc(t("offline"))}</div></div>
+ <button class="btn bad blk" style="margin-top:18px" onclick="A.wipe()">${esc(t("wipe"))}</button></main>`;$("#app").innerHTML=h;}
+
+/* ---------- actions ---------- */
+const A={
+ armyForm(id){const a=id?S.armies.get(id):{};let cover=a.cover||null;
+  openSheet({title:id?t("editArmy"):t("newArmy"),body:`<label class="f">${esc(t("name"))}</label><input class="in" id="an" value="${esc(a.name)}">
+   <label class="f">${esc(t("faction"))}</label><input class="in" id="af" value="${esc(a.faction)}"><label class="f">${esc(t("game"))}</label><input class="in" id="ag" value="${esc(a.game)}" placeholder="Warhammer 40K, Age of Sigmar, Kill Team…">
+   <label class="f">${esc(t("cover"))}</label><div id="ac"></div>`,
+   foot:`${id?`<button class="btn bad" data-del>${esc(t("del"))}</button>`:""}<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
+   onMount(ov,close){const dc=()=>{$("#ac",ov).innerHTML=cover?`<img class="cover" src="${cover}" alt=""><button class="btn sm" data-rc>✕</button>`:`<button class="addph" data-pc>＋</button>`;};dc();
+    ov.addEventListener("click",async e=>{if(e.target.closest("[data-pc]")){const im=await pickImage();if(im){cover=im;dc();}}
+     if(e.target.closest("[data-rc]")){cover=null;dc();}
+     if(e.target.closest("[data-del]")){if(!(await askConfirm(t("confirmDel",{x:a.name})))) return;unitsOf(id).forEach(u=>remove("units",u.id));remove("armies",id);close();nav("#/");route();}
+     if(e.target.closest("[data-ok]")){const name=$("#an",ov).value.trim();if(!name) return toast(t("required"));
+      const o=Object.assign({id:id||uid(),createdAt:Date.now()},a,{name,faction:$("#af",ov).value.trim(),game:$("#ag",ov).value.trim(),cover});put("armies",o);close();id?route():nav("#/army/"+o.id);}});
+    if(!id) setTimeout(()=>$("#an",ov).focus(),50);}});},
+ unitForm(aid,id){const u=id?S.units.get(id):{count:1};const others=[...S.units.values()].filter(x=>x.id!==id);const prev=unitsOf(aid).filter(x=>x.id!==id).pop();
+  const opts=id?"":`<label class="f">${esc(t("startFrom"))}</label><select class="in" id="us"><option value="">${esc(t("emptyStart"))}</option>
+   ${armies().map(ar=>{const us=others.filter(x=>x.armyId===ar.id);if(!us.length) return "";return `<optgroup label="${esc(ar.name)}">${us.map(x=>`<option value="${x.id}" ${prev&&prev.id===x.id?"selected":""}>${esc(x.name)}${prev&&prev.id===x.id?" ("+esc(t("prevUnit"))+")":""}</option>`).join("")}</optgroup>`}).join("")}</select>`;
+  openSheet({title:id?t("editUnit"):t("newUnit"),body:`<label class="f">${esc(t("name"))}</label><input class="in" id="un" value="${esc(u.name)}"><label class="f">${esc(t("count"))}</label><input class="in" id="uc" type="number" min="1" inputmode="numeric" value="${esc(u.count||1)}">${opts}`,
+   foot:`<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
+   onMount(ov,close){ov.querySelector("[data-ok]").onclick=()=>{const name=$("#un",ov).value.trim();if(!name) return toast(t("required"));
+     const o=Object.assign({id:id||uid(),armyId:aid,createdAt:Date.now(),status:"unbuilt",zones:[],photos:[]},u,{name,count:Math.max(1,parseInt($("#uc",ov).value)||1)});
+     if(!id){const src=$("#us",ov)&&$("#us",ov).value;if(src&&S.units.has(src)) o.zones=copyZones(S.units.get(src).zones);}
+     put("units",o);const ar=S.armies.get(aid);if(ar) put("armies",ar);close();id?route():nav("#/unit/"+o.id);};if(!id) setTimeout(()=>$("#un",ov).focus(),50);}});},
+ unitMenu(id){const u=S.units.get(id);openSheet({title:u.name,body:`<button class="btn blk" data-e>✎ ${esc(t("editUnit"))}</button><div style="height:8px"></div><button class="btn blk" data-d>⧉ ${esc(t("duplicate"))}</button><div style="height:8px"></div><button class="btn bad blk" data-r>${esc(t("del"))}</button>`,
+  onMount(ov,close){ov.querySelector("[data-e]").onclick=()=>{close();A.unitForm(u.armyId,id);};
+   ov.querySelector("[data-d]").onclick=()=>{const o=clone(u);o.id=uid();o.name=u.name+" ("+t("copyOf")+")";o.createdAt=Date.now();o.photos=[];o.status="unbuilt";o.zones=copyZones(u.zones);put("units",o);close();nav("#/unit/"+o.id);};
+   ov.querySelector("[data-r]").onclick=async()=>{if(!(await askConfirm(t("confirmDel",{x:u.name})))) return;remove("units",id);close();nav("#/army/"+u.armyId);};}});},
+ setStatus(id,s){const u=S.units.get(id);u.status=s;put("units",u);route();},
+ async addPhoto(id){const im=await pickImage();if(!im) return;const u=S.units.get(id);(u.photos=u.photos||[]).push(im);put("units",u);route();},
+ photoView(id,i){const u=S.units.get(id);openSheet({title:t("photo"),body:`<img src="${u.photos[i]}" style="width:100%;border-radius:12px" alt="">`,foot:`<button class="btn bad" data-r>${esc(t("del"))}</button><button class="btn" data-x>OK</button>`,
+  onMount(ov,close){ov.querySelector("[data-r]").onclick=()=>{u.photos.splice(i,1);put("units",u);close();route();};}});},
+ zoneForm(id,zid){const u=S.units.get(id);const z=zid?u.zones.find(x=>x.id===zid):{};let photo=z.photo||null;
+  openSheet({title:zid?t("editZone"):t("newZone"),body:`<label class="f">${esc(t("zoneName"))}</label><input class="in" id="zn" value="${esc(z.name)}"><label class="f">${esc(t("refPhoto"))}</label><div id="zp"></div>
+   ${zid?`<div class="row" style="margin-top:12px"><button class="btn sm" data-up>↑ ${esc(t("moveUp"))}</button><button class="btn sm" data-dn>↓ ${esc(t("moveDown"))}</button></div>`:""}`,
+   foot:`${zid?`<button class="btn bad" data-del>${esc(t("del"))}</button>`:""}<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
+   onMount(ov,close){const dp=()=>{$("#zp",ov).innerHTML=photo?`<img class="cover" src="${photo}" alt=""><button class="btn sm" data-rp>✕</button>`:`<button class="addph" data-pp>＋</button>`;};dp();
+    const mv=d=>{const i=u.zones.indexOf(z),j=i+d;if(j<0||j>=u.zones.length) return;[u.zones[i],u.zones[j]]=[u.zones[j],u.zones[i]];put("units",u);close();route();};
+    ov.addEventListener("click",async e=>{if(e.target.closest("[data-pp]")){const im=await pickImage();if(im){photo=im;dp();}}
+     if(e.target.closest("[data-rp]")){photo=null;dp();}if(e.target.closest("[data-up]")) mv(-1);if(e.target.closest("[data-dn]")) mv(1);
+     if(e.target.closest("[data-del]")){if(!(await askConfirm(t("confirmDel",{x:z.name})))) return;u.zones=u.zones.filter(x=>x.id!==zid);put("units",u);close();route();}
+     if(e.target.closest("[data-ok]")){const name=$("#zn",ov).value.trim();if(!name) return toast(t("required"));
+      if(zid){z.name=name;z.photo=photo;}else{(u.zones=u.zones||[]).push({id:uid(),name,photo,steps:[]});}put("units",u);close();route();}});
+    if(!zid) setTimeout(()=>$("#zn",ov).focus(),50);}});},
+ stepForm(id,zid,sid){const u=S.units.get(id);const z=u.zones.find(x=>x.id===zid);const orig=sid?z.steps.find(x=>x.id===sid):null;
+  const st=orig?clone(orig):{technique:(z.steps||[]).length?"layer":"base",items:[],note:"",photo:null};
+  openSheet({title:sid?t("editStep"):t("newStep"),body:`<label class="f">${esc(t("technique"))}</label><select class="in" id="stt">${Object.keys(TECH.es).map(k=>`<option value="${k}" ${st.technique===k?"selected":""}>${esc(tech(k))}</option>`).join("")}</select>
+   <label class="f">${esc(t("paintsMix"))}</label><div id="sti"></div><button class="btn sm" data-ap>＋ ${esc(t("addPaint"))}</button>
+   <label class="f">${esc(t("note"))}</label><textarea class="in" id="stn" placeholder="${LANG==="es"?"Diluido 1:1, solo en los bordes…":"Thinned 1:1, edges only…"}">${esc(st.note)}</textarea>
+   <label class="f">${esc(t("photo"))}</label><div id="stp"></div>
+   ${sid?`<div class="row" style="margin-top:12px"><button class="btn sm" data-up>↑ ${esc(t("moveUp"))}</button><button class="btn sm" data-dn>↓ ${esc(t("moveDown"))}</button></div>`:""}`,
+   foot:`${sid?`<button class="btn bad" data-del>${esc(t("del"))}</button>`:""}<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
+   onMount(ov,close){const sync=()=>{st.technique=$("#stt",ov).value;st.note=$("#stn",ov).value;ov.querySelectorAll("[data-pt]").forEach(inp=>{st.items[+inp.dataset.pt].parts=Math.max(0.1,parseFloat(inp.value)||1)})};
+    const di=()=>{const its=st.items;const mh=its.length>1?mixHex(its):null;$("#sti",ov).innerHTML=its.map((it,k)=>{const p=getPaint(it.paint);return `<div class="item">${swHtml(p.hex)}<div class="grow"><div class="ell">${esc(p.name)}</div><div class="mu small ell">${esc(p.brand)} ${esc(p.set)}</div></div>${its.length>1?`<input type="number" min="0.5" step="0.5" inputmode="decimal" data-pt="${k}" value="${esc(it.parts||1)}"><span class="mu small">${esc(t("parts"))}</span>`:""}<button class="ib" data-ri="${k}">✕</button></div>`}).join("")
+      +(mh?`<div class="row mu small" style="margin:2px 0 8px">${esc(t("mix"))}: ${swHtml(mh,"lg")}</div>`:"");};
+    const dp=()=>{$("#stp",ov).innerHTML=st.photo?`<img class="cover" src="${st.photo}" alt=""><button class="btn sm" data-rp>✕</button>`:`<button class="addph" data-pp>＋</button>`;};di();dp();
+    $("#sti",ov).addEventListener("input",e=>{if(e.target.dataset.pt!=null){sync();const mh=st.items.length>1?mixHex(st.items):null;const el=$("#sti .row .sw",ov);if(el&&mh) el.style.background="#"+mh;}});
+    const mv=d=>{const i=z.steps.indexOf(orig),j=i+d;if(j<0||j>=z.steps.length) return;[z.steps[i],z.steps[j]]=[z.steps[j],z.steps[i]];put("units",u);close();route();};
+    ov.addEventListener("click",async e=>{
+     if(e.target.closest("[data-ap]")){sync();A.picker(k=>{st.items.push({paint:k,parts:1});di();});}
+     const ri=e.target.closest("[data-ri]");if(ri){sync();st.items.splice(+ri.dataset.ri,1);di();}
+     if(e.target.closest("[data-pp]")){const im=await pickImage();if(im){st.photo=im;dp();}}if(e.target.closest("[data-rp]")){st.photo=null;dp();}
+     if(e.target.closest("[data-up]")) mv(-1);if(e.target.closest("[data-dn]")) mv(1);
+     if(e.target.closest("[data-del]")){if(!(await askConfirm(t("confirmDel",{x:tech(st.technique)})))) return;z.steps=z.steps.filter(x=>x.id!==sid);put("units",u);close();route();}
+     if(e.target.closest("[data-ok]")){sync();if(orig){Object.assign(orig,st);}else{st.id=uid();st.done=false;(z.steps=z.steps||[]).push(st);}put("units",u);close();route();}});}});},
+ picker(cb){const f={q:"",mode:"all",brand:"",ownFirst:true};
+  openSheet({title:t("pickPaint"),body:`<input class="in" id="kq" placeholder="${esc(t("search"))}" autocomplete="off"><div class="row" style="margin-top:8px"><select class="in" id="kb"><option value="">${esc(t("allBrands"))}</option>${[...new Set(CAT.brands)].sort().map(b=>`<option>${esc(b)}</option>`).join("")}</select></div>
+   <div class="seg" style="margin-top:8px">${["all","own","custom"].map(m=>`<button class="${m==="all"?"on":""}" data-m="${m}">${esc(t(m))}</button>`).join("")}<button data-new>＋ ${esc(t("newPaint"))}</button></div><div class="plist" id="kl"></div>`,
+   onMount(ov,close){const draw=()=>{$("#kl",ov).innerHTML=paintListHtml(filterPaints(f,80),false);};
+    $("#kq",ov).oninput=e=>{f.q=e.target.value;draw();};$("#kb",ov).onchange=e=>{f.brand=e.target.value;draw();};
+    ov.addEventListener("click",e=>{const m=e.target.closest("[data-m]");if(m){f.mode=m.dataset.m;ov.querySelectorAll("[data-m]").forEach(b=>b.classList.toggle("on",b===m));draw();return;}
+     if(e.target.closest("[data-new]")){A.customPaintForm(k=>{close();cb(k);});return;}
+     const r=e.target.closest("[data-k]");if(r){close();cb(r.dataset.k);}});draw();}});},
+ customPaintForm(cb){openSheet({title:t("newPaint"),body:`<label class="f">${esc(t("name"))}</label><input class="in" id="cn"><label class="f">${esc(t("brand"))}</label><input class="in" id="cb" list="brl"><datalist id="brl">${CAT.brands.map(b=>`<option>${esc(b)}</option>`).join("")}</datalist>
+   <label class="f">${esc(t("set"))}</label><input class="in" id="cs"><label class="f">${esc(t("color"))}</label><input type="color" id="cc" value="#7a6a55" style="width:100%;height:52px;border:0;background:none">`,
+   foot:`<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
+   onMount(ov,close){ov.querySelector("[data-ok]").onclick=()=>{const name=$("#cn",ov).value.trim();if(!name) return toast(t("required"));
+     const o={id:"u:"+uid(),name,brand:$("#cb",ov).value.trim(),set:$("#cs",ov).value.trim(),hex:$("#cc",ov).value.replace("#","").toUpperCase()};put("paints",o);setInv(o.id,"own",true);close();if(cb) cb(o.id);else route();};
+    setTimeout(()=>$("#cn",ov).focus(),50);}});},
+ paintDetail(k,after){const p=getPaint(k);const used=[...S.units.values()].filter(u=>unitPaints(u).includes(k));const sim=similar(p);
+  openSheet({title:p.name,body:`<div class="row" style="margin:6px 0 10px">${swHtml(p.hex,"xl")}<div class="kv grow"><span>${esc(t("brand"))}</span><span>${esc(p.brand)}</span><span>${esc(t("set"))}</span><span>${esc(p.set||"—")}</span>${p.code?`<span>${esc(t("code"))}</span><span>${esc(p.code)}</span>`:""}<span>Hex</span><span>#${esc(p.hex)}</span></div></div>
+   <div class="row"><button class="btn grow" data-w>${inv(k).want?"★ ":""}${esc(t("want"))}</button><button class="btn grow ${inv(k).own?"pri":""}" data-o>${inv(k).own?"✓ ":""}${esc(t("own"))}</button></div>
+   ${used.length?`<h2>${esc(t("usedIn"))}</h2>${used.map(u=>`<div class="card tap small" data-u="${u.id}">${esc((S.armies.get(u.armyId)||{}).name||"")} › ${esc(u.name)}</div>`).join("")}`:""}
+   <h2>${esc(t("similar"))}</h2><div class="plist">${sim.map(s=>`<div class="pi" data-s="${esc(s.p.key)}">${swHtml(s.p.hex)}<div class="grow"><div class="ell">${esc(s.p.name)}</div><div class="mu small ell">${esc(s.p.brand)} · ${esc(s.p.set)}</div></div><span class="mu small">ΔE ${s.d.toFixed(1)}</span>${inv(s.p.key).own?`<span class="chip" style="color:var(--ok)">✓</span>`:""}</div>`).join("")}</div>
+   ${p.custom?`<button class="btn bad blk" style="margin-top:14px" data-del>${esc(t("del"))}</button>`:""}`,
+   onMount(ov,close){ov.addEventListener("click",async e=>{if(e.target.closest("[data-w]")){setInv(k,"want",!inv(k).want);close();after&&after();A.paintDetail(k,after);}
+    if(e.target.closest("[data-o]")){setInv(k,"own",!inv(k).own);close();after&&after();A.paintDetail(k,after);}
+    const u=e.target.closest("[data-u]");if(u){close();nav("#/unit/"+u.dataset.u);}
+    const s=e.target.closest("[data-s]");if(s){close();A.paintDetail(s.dataset.s,after);}
+    if(e.target.closest("[data-del]")){if(!(await askConfirm(t("confirmDel",{x:p.name})))) return;remove("paints",k);close();route();}});}});},
+ ownShop(k){setInv(k,"own",true);route();},
+ async shareShop(){const s=A._shop||{miss:[],wants:[]};const line=p=>"- "+p.brand+" · "+p.name+(p.set?" ("+p.set+")":"");
+  const txt=t("shopTitle")+"\n\n"+(s.miss.length?t("missing")+":\n"+s.miss.map(line).join("\n")+"\n\n":"")+(s.wants.length?t("wishlist")+":\n"+s.wants.map(line).join("\n"):"");
+  try{if(navigator.share){await navigator.share({title:t("shopTitle"),text:txt});return;}}catch(e){if(e&&e.name==="AbortError") return;}
+  try{await navigator.clipboard.writeText(txt);toast(t("copied"));}catch(e){openSheet({title:t("shopTitle"),body:`<textarea class="in" style="min-height:300px">${esc(txt)}</textarea>`});}},
+ lang(l){LANG=l;LS.set("lang",l);document.documentElement.lang=l;route();},
+ async exportData(){const data={app:"paint-tracker",format:1,exportedAt:new Date().toISOString(),data:{}};STORES.forEach(s=>data.data[s]=[...S[s].values()]);
+  const name="paint-tracker-"+new Date().toISOString().slice(0,10)+".json";const blob=new Blob([JSON.stringify(data)],{type:"application/json"});
+  let shared=false;try{const file=new File([blob],name,{type:"application/json"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});shared=true;}}catch(e){if(e&&e.name==="AbortError") return;}
+  if(!shared&&window.top!==window){const txt=JSON.stringify(data);openSheet({title:t("exportBtn"),body:`<textarea class="in" id="ej" style="min-height:220px;font-size:12px" readonly>${esc(txt.slice(0,20000))}${txt.length>20000?"…":""}</textarea>`,foot:`<button class="btn pri" data-c>Copy JSON</button>`,onMount(ov){ov.querySelector("[data-c]").onclick=async()=>{try{await navigator.clipboard.writeText(txt);toast(t("copied"));}catch(e){}};}});LS.set("lastExport",Date.now());return;}
+  if(!shared){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
+  LS.set("lastExport",Date.now());if(location.hash.includes("settings")||location.hash===""||location.hash==="#/") route();},
+ importData(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{const f=i.files&&i.files[0];if(!f) return;
+  try{const d=JSON.parse(await f.text());if(d.app!=="paint-tracker"||!d.data) throw 0;let n=0;
+   (d.data.tomb||[]).forEach(tb=>{const cur=S[tb.store]&&S[tb.store].get(tb.ref);if(cur&&(cur.updatedAt||0)<=tb.at){S[tb.store].delete(tb.ref);idbOp(tb.store,os=>os.delete(tb.ref));}if(!S.tomb.has(tb.id)) put("tomb",tb,false);});
+   ["armies","units","paints","inv"].forEach(s=>(d.data[s]||[]).forEach(o=>{if(!o||!o.id) return;const tb=S.tomb.get(s+":"+o.id);if(tb&&tb.at>=(o.updatedAt||0)) return;const cur=S[s].get(o.id);if(!cur||(o.updatedAt||0)>(cur.updatedAt||0)){put(s,o,false);n++;}}));
+   toast(t("imported",{n}));route();}catch(e){toast(t("importErr"));}};i.click();},
+ async wipe(){if(!(await askConfirm(t("wipeConfirm")))) return;STORES.forEach(s=>{S[s].clear();idbOp(s,os=>os.clear());});LS.set("lastExport",0);nav("#/");route();}
+};
+function askConfirm(msg){return new Promise(res=>{let done=false;const ov=openSheet({title:"⚠️",body:`<div style="padding:8px 0 4px;font-size:16px">${esc(msg)}</div>`,foot:`<button class="btn" data-no>${esc(t("cancel"))}</button><button class="btn bad" data-yes>OK</button>`,
+ onMount(ov,close){ov.querySelector("[data-yes]").onclick=()=>{done=true;close();res(true);};ov.querySelector("[data-no]").onclick=()=>{close();res(false);};}});
+ new MutationObserver((m,o)=>{if(!ov.isConnected){o.disconnect();if(!done) res(false);}}).observe(document.body,{childList:true});});}
+function copyZones(zs){return clone(zs||[]).map(z=>{z.id=uid();z.steps=(z.steps||[]).map(s=>{s.id=uid();s.done=false;return s;});return z;});}
+
+/* ---------- boot ---------- */
+(async function(){document.documentElement.lang=LANG;$("#app").innerHTML=`<div class="empty"><div class="big">🎨</div>${esc(t("app"))}</div>`;
+ await Promise.all([loadAll(),loadCatalog()]);window.addEventListener("hashchange",route);route();
+ if("serviceWorker" in navigator&&window.top===window&&(location.protocol==="https:"||location.hostname==="localhost")){try{navigator.serviceWorker.register("sw.js")}catch(e){}}})();
+</script>
+</body>
+</html>
