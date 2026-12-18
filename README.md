@@ -10,6 +10,7 @@ Herramienta gratuita para apuntar las recetas de pintura de tus ejércitos de mi
 - Cada paso guarda la técnica, las pinturas o mezclas con proporción, una nota y una foto.
 - Una unidad nueva puede empezar con el setup de la unidad anterior, o de cualquier otra.
 - Modo pintar: un paso cada vez, en grande, con la pantalla siempre encendida.
+- Tiempos: cronómetro por paso en el modo pintar (o tiempos a mano), con el nº de minis de la tanda. Calcula el tiempo por miniatura, por unidad y lo que te queda de cada unidad y del ejército. Las unidades que empiezan con el setup de otra heredan su estimación.
 - Catálogo de unas 9.900 pinturas de 32 marcas. Puedes marcar las que tienes o quieres, añadir pinturas propias y ver equivalencias en otras marcas (ΔE).
 - Lista de la compra con las pinturas de tus recetas que te faltan. Se puede compartir.
 - Copia de seguridad: exportar e importar un archivo JSON.
