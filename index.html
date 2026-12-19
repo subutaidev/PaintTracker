@@ -140,7 +140,7 @@ const TECH = {es:{primer:"Imprimación",base:"Capa base",wash:"Lavado / sombra",
 en:{primer:"Primer",base:"Basecoat",wash:"Wash / shade",layer:"Layer",highlight:"Highlight",edge:"Edge highlight",drybrush:"Drybrush",glaze:"Glaze",contrast:"Contrast / speedpaint",blend:"Wet blend",airbrush:"Airbrush",stipple:"Stipple",weather:"Weathering / effects",basing:"Basing / texture",varnish:"Varnish",other:"Other"}};
 const STATUS = {es:{unbuilt:"Sin montar",built:"Montada",primed:"Imprimada",painting:"Pintando",done:"Terminada"},en:{unbuilt:"Unbuilt",built:"Built",primed:"Primed",painting:"Painting",done:"Done"}};
 const STATUS_KEYS = ["unbuilt","built","primed","painting","done"];
-const VERSION = "1.2.0";
+const VERSION = "1.2.1";
 const LS = {get(k,d){try{const v=localStorage.getItem("pt."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pt."+k,JSON.stringify(v))}catch(e){}}};
 let LANG = LS.get("lang", (navigator.language||"es").toLowerCase().startsWith("es")?"es":"en");
 const t = (k,vars)=>{let s=(I18N[LANG]&&I18N[LANG][k])||I18N.es[k]||k; if(vars) for(const v in vars) s=s.replace("{"+v+"}",vars[v]); return s;};
@@ -268,7 +268,8 @@ function openSheet({title,body,foot,onMount,wide}){const ov=document.createEleme
 /* ---------- router ---------- */
 let wakeLock=null;
 function nav(h){location.hash=h;}
-function route(){const h=location.hash.replace(/^#\/?/,"");const [v,a,b,c]=h.split("/");
+let lastRoute=null;
+function route(){const same=location.hash===lastRoute;const keepY=scrollY;lastRoute=location.hash;const h=location.hash.replace(/^#\/?/,"");const [v,a,b,c]=h.split("/");
  releaseWake();const app=$("#app");app.onclick=null;app.onpointerdown=null;app.innerHTML="";
  if(v==="army"&&S.armies.has(a)) viewArmy(a);
  else if(v==="unit"&&S.units.has(a)) viewUnit(a);
@@ -279,7 +280,7 @@ function route(){const h=location.hash.replace(/^#\/?/,"");const [v,a,b,c]=h.spl
  else if(v==="shop") viewShop();
  else if(v==="settings") viewSettings();
  else viewHome();
- renderTabs(v==="paints"?"paints":v==="shop"?"shop":v==="settings"?"settings":(v==="lib"||v==="libe")?"lib":"home");window.scrollTo(0,0);}
+ renderTabs(v==="paints"?"paints":v==="shop"?"shop":v==="settings"?"settings":(v==="lib"||v==="libe")?"lib":"home");window.scrollTo(0,same&&v!=="paint"?keepY:0);}
 function renderTabs(on){const tb=[["home","🛡️",t("armies"),"#/"],["lib","📚",t("lib"),"#/lib"],["paints","🎨",t("paints"),"#/paints"],["shop","🛒",t("shop"),"#/shop"],["settings","⚙️",t("settings"),"#/settings"]];
  $("#tabs").innerHTML=tb.map(x=>`<a href="${x[3]}" class="${x[0]===on?"on":""}"><span>${x[1]}</span>${esc(x[2])}</a>`).join("");$("#tabs").style.display="flex";}
 function header(title,back,extra=""){return `<header class="top">${back?`<button class="ib" onclick="nav('${back}')" aria-label="back">←</button>`:""}<h1>${esc(title)}</h1>${extra}</header>`;}
