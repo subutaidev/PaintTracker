@@ -11,7 +11,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Paint Tracker</title>
-<meta name="claude:search" content="Paint Tracker is a mobile app for miniature painters to record paint recipes per army, unit and zone, with ordered steps, mixes and ratios. It includes a paint catalogue with cross-brand equivalents, a step-by-step painting mode and a shopping list. Dark workshop look, Spanish and English.">
+<meta name="claude:search" content="Paint Tracker is a mobile app for miniature painters to record paint recipes per army and unit, organised by phase and part, with ordered steps, mixes and ratios. It includes a paint catalogue with cross-brand equivalents, a step-by-step painting mode and a shopping list. Dark workshop look, Spanish and English.">
 <style>
 :root{--bg:#141519;--s1:#1d1f25;--s2:#272a32;--s3:#323640;--tx:#ecedf1;--mu:#9a9fad;--ac:#e2a63c;--ac2:#f3c46e;--ok:#5fbf7f;--bad:#e0605a;--r:14px;--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -105,6 +105,18 @@ a{color:var(--ac2)}
 .tmr.on .tt{color:var(--ac)}
 .tmr input{width:54px;text-align:center;background:var(--s2);border:1px solid var(--s3);border-radius:8px;padding:6px 4px}
 .tm{color:var(--ac2);font-size:12.5px;white-space:nowrap}
+.pc{display:inline-block;padding:1px 8px;border-radius:20px;font-size:12px;font-weight:500;background:#2c3a4a;color:#a9cdf0;vertical-align:1px}
+.pc.all{background:var(--s3);color:var(--mu)}
+.tag{display:inline-block;padding:2px 8px;border-radius:20px;font-size:12px;background:var(--s3);color:var(--mu);margin:2px 4px 0 0}
+.kofi{display:block;text-align:center;background:#2a3550;border:1px solid #3c4d74;color:#cfe0ff;border-radius:12px;padding:11px 14px;font-weight:600;text-decoration:none}
+.chk{display:flex;gap:10px;align-items:flex-start;padding:8px 2px;border-bottom:1px solid var(--s2)}.chk input{width:20px;height:20px;margin-top:2px;flex:none}
+.cardprev{width:100%;border-radius:12px;display:block}
+.rowbtns{display:flex;flex-direction:column;gap:8px}
+.step,[data-dragblock]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.pressing{transition:transform .45s ease-in,background .45s;transform:scale(.98);background:var(--s2);border-radius:10px}
+.ghost{opacity:.92;box-shadow:0 10px 30px rgba(0,0,0,.6);border-radius:12px;background:var(--s2)}
+.dph{border:2px dashed var(--ac);border-radius:10px;margin:4px 0;background:rgba(226,166,60,.08)}
+.bsteps{min-height:8px}
 </style>
 </head>
 <body>
@@ -117,11 +129,18 @@ const I18N = {
 es:{app:"Paint Tracker",armies:"Ejércitos",paints:"Pinturas",shop:"Compra",settings:"Ajustes",newArmy:"Nuevo ejército",editArmy:"Editar ejército",name:"Nombre",faction:"Facción",game:"Sistema de juego",cover:"Foto de portada",save:"Guardar",cancel:"Cancelar",del:"Eliminar",units:"unidades",unit:"Unidad",newUnit:"Nueva unidad",editUnit:"Editar unidad",count:"Nº de miniaturas",startFrom:"Empezar desde",emptyStart:"Vacía (sin recetas)",prevUnit:"anterior",status:"Estado",zones:"Zonas",zone:"Zona",newZone:"Nueva zona",editZone:"Editar zona",zoneName:"Nombre de la zona (p. ej. Armadura, Piel, Peana)",refPhoto:"Foto de referencia",steps:"pasos",addStep:"Añadir paso",editStep:"Editar paso",newStep:"Nuevo paso",technique:"Técnica",paintsMix:"Pinturas / mezcla",addPaint:"Añadir pintura",parts:"partes",note:"Nota",photo:"Foto",paintMode:"Pintar",prev:"Anterior",next:"Siguiente",doneNext:"Hecho ✓",finish:"Terminar",reset:"Reiniciar",step:"Paso",of:"de",photos:"Fotos",duplicate:"Duplicar",moveUp:"Subir",moveDown:"Bajar",search:"Buscar pintura, marca o código…",all:"Todas",own:"Tengo",want:"Quiero",custom:"Propias",allBrands:"Todas las marcas",newPaint:"Pintura propia",brand:"Marca",set:"Gama",color:"Color",code:"Código",similar:"Equivalencias en otras marcas",usedIn:"Usada en",noResults:"Sin resultados",showing:"Mostrando",refine:"afina la búsqueda para ver más",shopTitle:"Lista de la compra",missing:"Te faltan para tus recetas",wishlist:"Lista de deseos",shareList:"Compartir lista",nothingMissing:"Tienes todas las pinturas de tus recetas.",markOwned:"Marcar como que la tengo",language:"Idioma",backup:"Copia de seguridad",exportBtn:"Exportar datos",importBtn:"Importar datos",lastBackup:"Última copia",never:"nunca",backupHint:"Tus datos solo están en este dispositivo. Exporta un archivo para guardarlo en Drive, iCloud o enviártelo.",backupWarn:"Hace tiempo que no haces copia de seguridad.",backupNow:"Exportar",imported:"Importado: {n} registros",importErr:"El archivo no es una copia válida de Paint Tracker",catalog:"Catálogo",catalogInfo:"{n} pinturas de {b} marcas. Datos de miniature-paints (licencia MIT).",wipe:"Borrar todos los datos",wipeConfirm:"¿Borrar TODOS tus ejércitos, unidades y pinturas de este dispositivo? No se puede deshacer.",confirmDel:"¿Eliminar «{x}»? No se puede deshacer.",noArmies:"Aún no tienes ejércitos",noArmiesHint:"Crea uno y añade sus unidades con sus recetas por zonas.",noUnits:"Sin unidades todavía",noUnitsHint:"Añade la primera. Las siguientes pueden copiar su receta.",noZones:"Añade una zona (armadura, piel, metal…) y sus pasos.",noSteps:"Sin pasos",pickPaint:"Elegir pintura",mix:"Mezcla",install:"Instalar en el móvil",installHint:"En Android: menú ⋮ › Instalar app. En iPhone: Compartir › Añadir a pantalla de inicio.",minis:"minis",copyOf:"copia",saved:"Guardado",about:"Acerca de",version:"Versión",offline:"Funciona sin conexión. Sin cuentas: los datos no salen de tu dispositivo.",required:"Pon un nombre",copied:"Copiado",resetDone:"¿Desmarcar todos los pasos de esta zona?",allDone:"¡Zona terminada!",otherArmy:"Otro ejército",storageErr:"No se pudo guardar (¿almacenamiento lleno?)",wantShort:"Deseada",mineFirst:"Tus pinturas primero",allSets:"Todas las gamas",catErr:"No se pudo cargar el catálogo de pinturas. Comprueba la conexión (solo hace falta la primera vez).",retry:"Reintentar",time:"Tiempo",start:"Iniciar",pause:"Pausa",batch:"Tanda",perMini:"/mini",logged:"Registrado",estPerMini:"Por miniatura",estUnit:"Unidad completa",remaining:"Queda",noTimeData:"Aún no hay tiempos. Usa el cronómetro del modo pintar o añade tiempos a mano en cada paso.",missingSteps:"Pasos sin datos todavía: {n}",byTech:"~ estimado con la media de esa técnica en tus otras recetas",addTime:"Añadir tiempo",minutes:"Minutos",timeSaved:"Tiempo guardado: {x}",timeHint:"El cronómetro está en el modo pintar (botón ▶ Pintar de la zona): guarda el tiempo de cada paso al pasar al siguiente. Tanda = minis que pintas a la vez.",manualHint:"¿Sin cronómetro? Escribe los minutos que tardaste y cuántas minis pintaste, y pulsa Añadir.",needMinutes:"Escribe los minutos"},
 en:{app:"Paint Tracker",armies:"Armies",paints:"Paints",shop:"Shopping",settings:"Settings",newArmy:"New army",editArmy:"Edit army",name:"Name",faction:"Faction",game:"Game system",cover:"Cover photo",save:"Save",cancel:"Cancel",del:"Delete",units:"units",unit:"Unit",newUnit:"New unit",editUnit:"Edit unit",count:"Number of minis",startFrom:"Start from",emptyStart:"Empty (no recipes)",prevUnit:"previous",status:"Status",zones:"Zones",zone:"Zone",newZone:"New zone",editZone:"Edit zone",zoneName:"Zone name (e.g. Armour, Skin, Base)",refPhoto:"Reference photo",steps:"steps",addStep:"Add step",editStep:"Edit step",newStep:"New step",technique:"Technique",paintsMix:"Paints / mix",addPaint:"Add paint",parts:"parts",note:"Note",photo:"Photo",paintMode:"Paint",prev:"Back",next:"Next",doneNext:"Done ✓",finish:"Finish",reset:"Reset",step:"Step",of:"of",photos:"Photos",duplicate:"Duplicate",moveUp:"Move up",moveDown:"Move down",search:"Search paint, brand or code…",all:"All",own:"Owned",want:"Wanted",custom:"Custom",allBrands:"All brands",newPaint:"Custom paint",brand:"Brand",set:"Range",color:"Colour",code:"Code",similar:"Equivalents in other brands",usedIn:"Used in",noResults:"No results",showing:"Showing",refine:"refine the search to see more",shopTitle:"Shopping list",missing:"Missing for your recipes",wishlist:"Wishlist",shareList:"Share list",nothingMissing:"You own every paint in your recipes.",markOwned:"Mark as owned",language:"Language",backup:"Backup",exportBtn:"Export data",importBtn:"Import data",lastBackup:"Last backup",never:"never",backupHint:"Your data lives only on this device. Export a file to keep it in Drive, iCloud or send it to yourself.",backupWarn:"It's been a while since your last backup.",backupNow:"Export",imported:"Imported: {n} records",importErr:"Not a valid Paint Tracker backup",catalog:"Catalogue",catalogInfo:"{n} paints from {b} brands. Data from miniature-paints (MIT licence).",wipe:"Delete all data",wipeConfirm:"Delete ALL your armies, units and paints from this device? This cannot be undone.",confirmDel:"Delete “{x}”? This cannot be undone.",noArmies:"No armies yet",noArmiesHint:"Create one and add its units with recipes per zone.",noUnits:"No units yet",noUnitsHint:"Add the first one. Later units can copy its recipe.",noZones:"Add a zone (armour, skin, metal…) and its steps.",noSteps:"No steps",pickPaint:"Pick a paint",mix:"Mix",install:"Install on your phone",installHint:"Android: menu ⋮ › Install app. iPhone: Share › Add to Home Screen.",minis:"minis",copyOf:"copy",saved:"Saved",about:"About",version:"Version",offline:"Works offline. No accounts: your data never leaves your device.",required:"Enter a name",copied:"Copied",resetDone:"Untick every step in this zone?",allDone:"Zone finished!",otherArmy:"Other army",storageErr:"Could not save (storage full?)",wantShort:"Wanted",mineFirst:"Your paints first",allSets:"All ranges",catErr:"Could not load the paint catalogue. Check your connection (only needed the first time).",retry:"Retry",time:"Time",start:"Start",pause:"Pause",batch:"Batch",perMini:"/mini",logged:"Logged",estPerMini:"Per mini",estUnit:"Whole unit",remaining:"Left",noTimeData:"No times yet. Use the timer in paint mode or add times by hand on each step.",missingSteps:"Steps with no data yet: {n}",byTech:"~ estimated from that technique's average in your other recipes",addTime:"Add time",minutes:"Minutes",timeSaved:"Time saved: {x}",timeHint:"The timer is in paint mode (the zone's ▶ Paint button): it saves each step's time when you move to the next one. Batch = minis you paint at once.",manualHint:"No timer? Type the minutes it took and how many minis you painted, then tap Add.",needMinutes:"Type the minutes"}
 };
+/* v1.2: fases + partes, compartir, biblioteca, Ko-fi */
+Object.assign(I18N.es,{editPhase:"Editar fase",fromLib:"Desde la biblioteca…",phaseToLib:"Guardar fase en biblioteca",dragHint:"Mantén pulsado un paso para moverlo (también a otra fase). Mantén pulsado el título de una fase para moverla entera.",phasesSug:"Fases sugeridas",phaseTitle:"Título de la fase",phaseMinis:"Nº de minis de esta fase (opcional)",allMinis:"Todas ({n})",phaseMinisHint:"Para pintar en pirámide: primero las 10, luego un grupo de 3, luego el sargento… Los tiempos de esta fase se calculan con este número.",confirmDelPhase:"¿Eliminar la fase «{x}» y sus {n} pasos?",noArmiesHint:"Crea uno y añade sus unidades con sus recetas por fases.",noZones:"Añade la primera fase (Base, Sombras, Luces…) y sus pasos. Las fases van en el orden que quieras y se pueden repetir, p. ej. Base → Sombras → Luces para lo grande y otra vez para los detalles.",resetDone:"¿Desmarcar estos pasos?",allDone:"¡Terminado!",timeHint:"El cronómetro está en el modo pintar (botón ▶ Pintar): guarda el tiempo de cada paso al pasar al siguiente. Tanda = minis que pintas a la vez.",phase:"Fase",phases:"Fases",part:"Parte",wholeMini:"Toda la miniatura",partHint:"Vacío = toda la miniatura. Elige una sugerida o escribe una nueva.",allParts:"Todo",paintAll:"Pintar todo",otherPhase:"Otras",partPhoto:"Foto de referencia de {x}",phasesHint:"Títulos que se te sugieren al crear una fase. En cada unidad las fases van en el orden que quieras, se pueden repetir y su título es libre.",addPhase:"Añadir fase",phaseName:"Nombre de la fase",phaseInUse:"Hay {n} pasos en esta fase. Pásalos antes a otra fase.",customParts:"Partes propias",partsHint:"Al escribir una parte nueva en un paso se guarda aquí y se te sugiere en adelante. Las sugeridas de serie: {x}.",noCustomParts:"Aún no has creado partes propias.",author:"Autor",authorHint:"Tu nombre o alias. Aparece en las recetas y tarjetas que compartas.",share:"Compartir",shareUnit:"Compartir unidad (.json)",shareArmy:"Compartir ejército (.json)",card:"Tarjeta de la unidad",cardHint:"Imagen para Instagram, WhatsApp… No se puede importar; para eso comparte el .json.",saveImg:"Guardar",shareImg:"Compartir",recipeBy:"Receta de {x}",basedOn:"Basado en",importAsk:"Importar «{x}»",importTo:"Añadir al ejército",newArmyImport:"Nuevo ejército: {x}",importedUnit:"Unidad importada",importedArmy:"Ejército importado",importedLib:"{n} recetas añadidas a la biblioteca",importBtn:"Importar",importAny:"Importar archivo (.json)",lib:"Recetas",libTitle:"Biblioteca de recetas",libEmpty:"Aquí guardas recetas sueltas para reutilizarlas: tuyas o de otros pintores (Red Grass, Instagram, YouTube…), siempre con su autor y enlace.",libNew:"Nueva receta",libEdit:"Editar receta",title:"Título",link:"Enlace a la fuente",tags:"Etiquetas",tagsHint:"Separadas por comas: piel, NMM, OSL, rojo…",useInUnit:"Usar en unidad",pickUnit:"Elige la unidad",addedToUnit:"{n} pasos añadidos a {x}",saveToLib:"Guardar en biblioteca",pickSteps:"Elige los pasos",savedToLib:"Guardado en la biblioteca",exportLib:"Exportar biblioteca",exportEntry:"Compartir receta (.json)",libSearch:"Buscar receta, autor o etiqueta…",noStepsSel:"Elige al menos un paso",openSource:"Abrir fuente",kofi:"Apoya el proyecto",kofiHint:"Paint Tracker es gratis, sin anuncios y sin rastreo. Si te resulta útil, puedes invitarme a un café.",kofiBtn:"♥ Invítame a un café en Ko-fi",kofiNote:"El enlace abre ko-fi.com; la app no carga nada de Ko-fi ni te rastrea.",migrated:"Tus recetas se han pasado al nuevo formato: cada zona es ahora una fase con el mismo nombre y orden. Puedes renombrarlas, moverlas y pasar pasos de una a otra.",libFromUnit:"de {x}"});
+Object.assign(I18N.en,{editPhase:"Edit phase",fromLib:"From the library…",phaseToLib:"Save phase to library",dragHint:"Press and hold a step to move it (also to another phase). Press and hold a phase title to move the whole phase.",phasesSug:"Suggested phases",phaseTitle:"Phase title",phaseMinis:"Minis in this phase (optional)",allMinis:"All ({n})",phaseMinisHint:"For pyramid painting: first all 10, then a group of 3, then the sergeant… This phase's times use this number.",confirmDelPhase:"Delete the phase “{x}” and its {n} steps?",noArmiesHint:"Create one and add its units with recipes by phase.",noZones:"Add the first phase (Basecoats, Shading, Highlights…) and its steps. Phases go in any order and can repeat, e.g. Basecoats → Shading → Highlights for the big areas and again for the details.",resetDone:"Untick these steps?",allDone:"Finished!",timeHint:"The timer is in paint mode (the ▶ Paint button): it saves each step's time when you move to the next one. Batch = minis you paint at once.",phase:"Phase",phases:"Phases",part:"Part",wholeMini:"Whole mini",partHint:"Empty = whole mini. Pick a suggestion or type a new one.",allParts:"All",paintAll:"Paint all",otherPhase:"Other",partPhoto:"Reference photo for {x}",phasesHint:"Titles suggested when you create a phase. In each unit, phases go in any order, can repeat and take any title.",addPhase:"Add phase",phaseName:"Phase name",phaseInUse:"{n} steps use this phase. Move them to another phase first.",customParts:"Your parts",partsHint:"Typing a new part in a step saves it here and suggests it from then on. Built-in suggestions: {x}.",noCustomParts:"You haven't created any parts yet.",author:"Author",authorHint:"Your name or handle. Shown on the recipes and cards you share.",share:"Share",shareUnit:"Share unit (.json)",shareArmy:"Share army (.json)",card:"Unit card",cardHint:"An image for Instagram, WhatsApp… It can't be imported; share the .json for that.",saveImg:"Save",shareImg:"Share",recipeBy:"Recipe by {x}",basedOn:"Based on",importAsk:"Import “{x}”",importTo:"Add to army",newArmyImport:"New army: {x}",importedUnit:"Unit imported",importedArmy:"Army imported",importedLib:"{n} recipes added to the library",importBtn:"Import",importAny:"Import file (.json)",lib:"Recipes",libTitle:"Recipe library",libEmpty:"Keep loose recipes here to reuse them: yours or other painters' (Red Grass, Instagram, YouTube…), always with their author and link.",libNew:"New recipe",libEdit:"Edit recipe",title:"Title",link:"Source link",tags:"Tags",tagsHint:"Comma separated: skin, NMM, OSL, red…",useInUnit:"Use in unit",pickUnit:"Pick the unit",addedToUnit:"{n} steps added to {x}",saveToLib:"Save to library",pickSteps:"Pick the steps",savedToLib:"Saved to the library",exportLib:"Export library",exportEntry:"Share recipe (.json)",libSearch:"Search recipe, author or tag…",noStepsSel:"Pick at least one step",openSource:"Open source",kofi:"Support the project",kofiHint:"Paint Tracker is free, with no ads and no tracking. If you find it useful, you can buy me a coffee.",kofiBtn:"♥ Buy me a coffee on Ko-fi",kofiNote:"The link opens ko-fi.com; the app loads nothing from Ko-fi and doesn't track you.",migrated:"Your recipes moved to the new format: each zone is now a phase with the same name and order. You can rename them, move them and move steps between them.",libFromUnit:"from {x}"});
+const KOFI = "https://ko-fi.com/subutaidev";
+const PHASE_DEF = {es:{prep:"Preparación",base:"Base",shade:"Sombras",light:"Luces",detail:"Detalles",basing:"Peana"},en:{prep:"Preparation",base:"Basecoats",shade:"Shading",light:"Highlights",detail:"Details",basing:"Basing"}};
+const PART_SUG = {es:["Piel","Armadura","Tela","Metal","Cuero","Pelo","Ojos","Armas","Peana"],en:["Skin","Armour","Cloth","Metal","Leather","Hair","Eyes","Weapons","Base"]};
+const TECH_PHASE = {primer:"prep",airbrush:"prep",base:"base",contrast:"base",wash:"shade",glaze:"shade",layer:"light",highlight:"light",edge:"light",drybrush:"light",blend:"light",stipple:"light",weather:"detail",varnish:"detail",other:"detail",basing:"basing"};
 const TECH = {es:{primer:"Imprimación",base:"Capa base",wash:"Lavado / sombra",layer:"Capa",highlight:"Luz",edge:"Perfilado",drybrush:"Pincel seco",glaze:"Veladura",contrast:"Contrast / speedpaint",blend:"Fundido húmedo",airbrush:"Aerógrafo",stipple:"Punteado",weather:"Desgaste / efectos",basing:"Peana / textura",varnish:"Barniz",other:"Otro"},
 en:{primer:"Primer",base:"Basecoat",wash:"Wash / shade",layer:"Layer",highlight:"Highlight",edge:"Edge highlight",drybrush:"Drybrush",glaze:"Glaze",contrast:"Contrast / speedpaint",blend:"Wet blend",airbrush:"Airbrush",stipple:"Stipple",weather:"Weathering / effects",basing:"Basing / texture",varnish:"Varnish",other:"Other"}};
 const STATUS = {es:{unbuilt:"Sin montar",built:"Montada",primed:"Imprimada",painting:"Pintando",done:"Terminada"},en:{unbuilt:"Unbuilt",built:"Built",primed:"Primed",painting:"Painting",done:"Done"}};
 const STATUS_KEYS = ["unbuilt","built","primed","painting","done"];
-const VERSION = "1.1.1";
+const VERSION = "1.2.0";
 const LS = {get(k,d){try{const v=localStorage.getItem("pt."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("pt."+k,JSON.stringify(v))}catch(e){}}};
 let LANG = LS.get("lang", (navigator.language||"es").toLowerCase().startsWith("es")?"es":"en");
 const t = (k,vars)=>{let s=(I18N[LANG]&&I18N[LANG][k])||I18N.es[k]||k; if(vars) for(const v in vars) s=s.replace("{"+v+"}",vars[v]); return s;};
@@ -149,10 +168,10 @@ function pickImage(max=1100){return new Promise(res=>{const i=document.createEle
   img.onerror=()=>{URL.revokeObjectURL(url);res(null)};img.src=url;};i.click();});}
 
 /* ---------- storage: in-memory state, write-through to IndexedDB ---------- */
-const STORES=["armies","units","paints","inv","tomb"];
+const STORES=["armies","units","paints","inv","tomb","lib","meta"];
 const S={}; STORES.forEach(s=>S[s]=new Map());
 let idb=null;
-function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open("paint-tracker",1);
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open("paint-tracker",2);
  r.onupgradeneeded=()=>{const d=r.result;STORES.forEach(s=>{if(!d.objectStoreNames.contains(s)) d.createObjectStore(s,{keyPath:"id"})})};
  r.onsuccess=()=>res(r.result);r.onerror=()=>res(null);}catch(e){res(null)}});}
 function idbAll(store){return new Promise(res=>{try{const q=idb.transaction(store).objectStore(store).getAll();q.onsuccess=()=>res(q.result||[]);q.onerror=()=>res([])}catch(e){res([])}});}
@@ -160,7 +179,8 @@ function idbOp(store,fn){if(!idb) return;try{const tx=idb.transaction(store,"rea
 function put(store,obj,touch=true){if(touch) obj.updatedAt=Date.now();S[store].set(obj.id,obj);idbOp(store,os=>os.put(obj));askPersist();}
 function remove(store,id){S[store].delete(id);idbOp(store,os=>os.delete(id));const tb={id:store+":"+id,store,ref:id,at:Date.now()};S.tomb.set(tb.id,tb);idbOp("tomb",os=>os.put(tb));}
 let persistAsked=false;function askPersist(){if(persistAsked) return;persistAsked=true;try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
-async function loadAll(){idb=await idbOpen();if(!idb) return;for(const s of STORES){(await idbAll(s)).forEach(o=>S[s].set(o.id,o));}}
+async function loadAll(){idb=await idbOpen();if(idb){for(const s of STORES){(await idbAll(s)).forEach(o=>S[s].set(o.id,o));}}
+ let mig=0;for(const u of S.units.values()){if(migrateUnit(u)){put("units",u,false);mig++;}}if(mig) LS.set("migratedMsg",1);}
 
 /* ---------- catalogue ---------- */
 const CAT={brands:[],list:[],byKey:new Map()};
@@ -197,20 +217,44 @@ function similar(p,n=6){const L=p.lab||(p.lab=lab(p.hex));const out=[];for(const
 /* ---------- data helpers ---------- */
 const armies = ()=>[...S.armies.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
 const unitsOf = aid=>[...S.units.values()].filter(u=>u.armyId===aid).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0));
-function unitPaints(u){const s=new Set();(u.zones||[]).forEach(z=>(z.steps||[]).forEach(st=>(st.items||[]).forEach(i=>i.paint&&s.add(i.paint))));return [...s];}
+const allSteps=u=>(u&&u.blocks||[]).flatMap(b=>b.steps||[]);
+function unitPaints(u){const s=new Set();allSteps(u).forEach(st=>(st.items||[]).forEach(i=>i.paint&&s.add(i.paint)));return [...s];}
+/* ---------- meta: fases sugeridas, partes, autor ---------- */
+const meta=(id,d)=>{const m=S.meta.get(id);return m?m.v:d;};
+function setMeta(id,v){put("meta",{id,v});}
+function phases(){const l=meta("phases",null);return Array.isArray(l)&&l.length?l:Object.keys(PHASE_DEF.es).map(id=>({id}));}
+function phaseName(id){const p=phases().find(x=>x.id===id);if(p&&p.name) return p.name;return (PHASE_DEF[LANG]&&PHASE_DEF[LANG][id])||id;}
+const customParts=()=>meta("parts",[]);
+function uniqAdd(out,seen){return x=>{x=(x||"").trim();const k=norm(x);if(!x||seen.has(k)) return;seen.add(k);out.push(x);};}
+function partSuggestions(){const out=[],add=uniqAdd(out,new Set());PART_SUG[LANG].forEach(add);customParts().forEach(add);for(const u of S.units.values()) allSteps(u).forEach(st=>add(st.part));return out;}
+function titleSuggestions(){const out=[],add=uniqAdd(out,new Set());phases().forEach(p=>add(phaseName(p.id)));return out;}
+function rememberPart(x){x=(x||"").trim();if(!x) return;const k=norm(x);if(PART_SUG.es.concat(PART_SUG.en).some(y=>norm(y)===k)) return;const l=customParts();if(l.some(y=>norm(y)===k)) return;setMeta("parts",l.concat([x]));}
+const nSteps=n=>n+" "+(+n===1?(LANG==="es"?"paso":"step"):t("steps"));
+const partLabel=x=>x&&x.trim()?x:t("wholeMini");
+const blockTitle=(u,b)=>(b.title||"").trim()||(t("phase")+" "+((u.blocks||[]).indexOf(b)+1));
+const bMinis=(u,b)=>Math.max(1,+(b&&b.minis)||+u.count||1);
+const hasMinis=(u,b)=>+b.minis>0&&+b.minis!==+(u.count||1);
+/* v1.1 zonas (y borrador 1.2 por fases) → fases como bloques */
+function migrateUnit(u){if(!u) return false;let ch=false;
+ if(Array.isArray(u.zones)){u.partPhotos=u.partPhotos||{};u.blocks=(u.blocks||[]).concat(u.zones.map(z=>{const part=(z.name||"").trim();if(z.photo&&part) u.partPhotos[part]=z.photo;
+  return {id:z.id||uid(),title:z.name||"",minis:null,steps:(z.steps||[]).map(st=>{if(st.part==null) st.part=part;return st;})};}));delete u.zones;ch=true;}
+ if(Array.isArray(u.steps)){const bl=[];u.steps.forEach(st=>{const k=st.phase||"";let b=bl[bl.length-1];if(!b||b._k!==k){b={id:uid(),_k:k,title:k?phaseName(k):"",minis:null,steps:[]};bl.push(b);}delete st.phase;b.steps.push(st);});
+  bl.forEach(b=>delete b._k);u.blocks=(u.blocks||[]).concat(bl);delete u.steps;ch=true;}
+ if(!Array.isArray(u.blocks)) u.blocks=[];return ch;}
 function armyProgress(aid){const us=unitsOf(aid);let tot=0,done=0;us.forEach(u=>{const c=Math.max(1,+u.count||1);tot+=c;if(u.status==="done") done+=c;});return {tot,done,pct:tot?done/tot:0,n:us.length};}
 /* ---------- time tracking ---------- */
 function fmtDur(x){x=Math.round(x||0);if(x<60) return x+" s";const m=Math.round(x/60);if(m<60) return m+" min";const h=Math.floor(m/60),mm=m%60;return h+" h"+(mm?" "+mm+" min":"");}
 function fmtClock(x){x=Math.floor(x);const h=Math.floor(x/3600),m=Math.floor(x%3600/60),sc=x%60;return (h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sc).padStart(2,"0");}
 function median(a){const b=a.slice().sort((x,y)=>x-y),n=b.length;return n?(n%2?b[(n-1)/2]:(b[n/2-1]+b[n/2])/2):0;}
 function timeStats(){const g=new Map(),tq=new Map();const add=(m,k,v)=>{if(!m.has(k)) m.set(k,[]);m.get(k).push(v);};
- for(const u of S.units.values()) for(const z of u.zones||[]) for(const st of z.steps||[]) for(const r of st.times||[]){if(!(r.sec>0)) continue;const pm=r.sec/Math.max(1,+r.minis||1);add(g,st.from||st.id,pm);add(tq,st.technique,pm);}
+ for(const u of S.units.values()) for(const st of allSteps(u)) for(const r of st.times||[]){if(!(r.sec>0)) continue;const pm=r.sec/Math.max(1,+r.minis||1);add(g,st.from||st.id,pm);add(tq,st.technique,pm);}
  return {g,tq};}
 function stepEst(st,TS){const a=TS.g.get(st.from||st.id);if(a) return {pm:median(a),tech:false};const b=TS.tq.get(st.technique);if(b) return {pm:median(b),tech:true};return null;}
-function unitEst(u,TS){const n=Math.max(1,+u.count||1);let per=0,rem=0,miss=0,steps=0,logged=0,tech=false;
- for(const z of u.zones||[]) for(const st of z.steps||[]){steps++;(st.times||[]).forEach(r=>logged+=r.sec||0);const e=stepEst(st,TS);if(!e){miss++;continue;}if(e.tech) tech=true;per+=e.pm;if(!st.done&&u.status!=="done") rem+=e.pm*n;}
- return {n,per,total:per*n,rem,miss,steps,logged,tech,known:steps-miss};}
-function zoneEst(z,TS){let per=0,k=0;for(const st of z.steps||[]){const e=stepEst(st,TS);if(e){per+=e.pm;k++;}}return k?per:0;}
+/* cada fase cuenta sus propias minis (pirámide): total = Σ tiempo/mini × minis de su fase */
+function unitEst(u,TS){const n=Math.max(1,+u.count||1);let total=0,rem=0,miss=0,steps=0,logged=0,tech=false;
+ for(const b of u.blocks||[]){const m=bMinis(u,b);for(const st of b.steps||[]){steps++;(st.times||[]).forEach(r=>logged+=r.sec||0);const e=stepEst(st,TS);if(!e){miss++;continue;}if(e.tech) tech=true;total+=e.pm*m;if(!st.done&&u.status!=="done") rem+=e.pm*m;}}
+ return {n,per:total/n,total,rem,miss,steps,logged,tech,known:steps-miss};}
+function stepsEst(steps,TS){let per=0,k=0;for(const st of steps||[]){const e=stepEst(st,TS);if(e){per+=e.pm;k++;}}return k?per:0;}
 function stepLine(st){return (st.items||[]).filter(i=>i.paint).map(i=>{const p=getPaint(i.paint);return `<div class="pl">${swHtml(p.hex)}<span class="ell">${esc(p.name)}</span><span class="mu small ell">${esc(p.brand)}${p.set?" "+esc(p.set):""}${(st.items.length>1)?" · "+esc(i.parts||1)+" "+partsW(i.parts):""}</span></div>`}).join("");}
 
 /* ---------- sheets ---------- */
@@ -224,24 +268,26 @@ function openSheet({title,body,foot,onMount,wide}){const ov=document.createEleme
 /* ---------- router ---------- */
 let wakeLock=null;
 function nav(h){location.hash=h;}
-function route(){const h=location.hash.replace(/^#\/?/,"");const [v,a,b]=h.split("/");
- releaseWake();const app=$("#app");app.onclick=null;app.innerHTML="";
+function route(){const h=location.hash.replace(/^#\/?/,"");const [v,a,b,c]=h.split("/");
+ releaseWake();const app=$("#app");app.onclick=null;app.onpointerdown=null;app.innerHTML="";
  if(v==="army"&&S.armies.has(a)) viewArmy(a);
  else if(v==="unit"&&S.units.has(a)) viewUnit(a);
- else if(v==="paint"&&S.units.has(a)) viewPaintMode(a,b);
+ else if(v==="paint"&&S.units.has(a)) viewPaintMode(a,b||"all",c);
+ else if(v==="lib") viewLib();
+ else if(v==="libe"&&S.lib.has(a)) viewLibEntry(a);
  else if(v==="paints") viewPaints();
  else if(v==="shop") viewShop();
  else if(v==="settings") viewSettings();
  else viewHome();
- renderTabs(v==="paints"?"paints":v==="shop"?"shop":v==="settings"?"settings":"home");window.scrollTo(0,0);}
-function renderTabs(on){const tb=[["home","🛡️",t("armies"),"#/"],["paints","🎨",t("paints"),"#/paints"],["shop","🛒",t("shop"),"#/shop"],["settings","⚙️",t("settings"),"#/settings"]];
+ renderTabs(v==="paints"?"paints":v==="shop"?"shop":v==="settings"?"settings":(v==="lib"||v==="libe")?"lib":"home");window.scrollTo(0,0);}
+function renderTabs(on){const tb=[["home","🛡️",t("armies"),"#/"],["lib","📚",t("lib"),"#/lib"],["paints","🎨",t("paints"),"#/paints"],["shop","🛒",t("shop"),"#/shop"],["settings","⚙️",t("settings"),"#/settings"]];
  $("#tabs").innerHTML=tb.map(x=>`<a href="${x[3]}" class="${x[0]===on?"on":""}"><span>${x[1]}</span>${esc(x[2])}</a>`).join("");$("#tabs").style.display="flex";}
 function header(title,back,extra=""){return `<header class="top">${back?`<button class="ib" onclick="nav('${back}')" aria-label="back">←</button>`:""}<h1>${esc(title)}</h1>${extra}</header>`;}
 
 /* ---------- views ---------- */
 function backupBanner(){const last=LS.get("lastExport",0);const first=Math.min(...[...S.units.values()].map(u=>u.createdAt||Date.now()),Date.now());if(!S.units.size||Date.now()-Math.max(last,first)<14*864e5) return "";
  return `<div class="banner"><span class="grow">💾 ${esc(t("backupWarn"))}</span><button class="btn sm pri" onclick="A.exportData()">${esc(t("backupNow"))}</button></div>`;}
-function viewHome(){const as=armies();let h=header(t("app"))+"<main>"+backupBanner();
+function viewHome(){const as=armies();let h=header(t("app"),"",`<a class="ib" href="${KOFI}" target="_blank" rel="noopener" aria-label="Ko-fi" title="Ko-fi">☕</a><button class="ib" onclick="A.importData()" aria-label="${esc(t("importBtn"))}" title="${esc(t("importAny"))}">⬆</button>`)+"<main>"+backupBanner();
  if(!as.length) h+=`<div class="empty"><div class="big">🖌️</div><div class="t">${esc(t("noArmies"))}</div><div class="mu">${esc(t("noArmiesHint"))}</div></div>`;
  as.forEach(a=>{const pr=armyProgress(a.id);const ps=new Set();unitsOf(a.id).forEach(u=>unitPaints(u).forEach(k=>ps.add(k)));
   h+=`<div class="card tap" onclick="nav('#/army/${a.id}')">${a.cover?`<img class="cover" src="${a.cover}" alt="">`:""}
@@ -252,7 +298,7 @@ function viewHome(){const as=armies();let h=header(t("app"))+"<main>"+backupBann
  h+=`</main><button class="fab" onclick="A.armyForm()">＋ ${esc(t("newArmy"))}</button>`;$("#app").innerHTML=h;}
 
 function viewArmy(aid){const a=S.armies.get(aid);const us=unitsOf(aid);
- let h=header(a.name,"#/",`<button class="ib" onclick="A.armyForm('${aid}')" aria-label="edit">✎</button>`)+"<main>";
+ let h=header(a.name,"#/",`<button class="ib" onclick="A.exportArmy('${aid}')" aria-label="share" title="${esc(t("shareArmy"))}">⇪</button><button class="ib" onclick="A.armyForm('${aid}')" aria-label="edit">✎</button>`)+"<main>";
  if(a.faction||a.game) h+=`<div class="mu" style="margin:0 2px 8px">${esc([a.faction,a.game].filter(Boolean).join(" · "))}</div>`;
  const TS=timeStats();const ue=new Map(us.map(u=>[u.id,unitEst(u,TS)]));let aRem=0,aLog=0,aMiss=0;ue.forEach(e=>{aRem+=e.rem;aLog+=e.logged;aMiss+=e.miss;});
  if(aRem||aLog) h+=`<div class="card small"><div class="row"><span class="grow">⏱ ${esc(t("remaining"))} <b>≈ ${esc(fmtDur(aRem))}</b></span><span class="mu">${esc(t("logged"))} ${esc(fmtDur(aLog))}</span></div>${aMiss?`<div class="mu small" style="margin-top:4px">${esc(t("missingSteps",{n:aMiss}))}</div>`:""}</div>`;
@@ -260,14 +306,18 @@ function viewArmy(aid){const a=S.armies.get(aid);const us=unitsOf(aid);
  us.forEach(u=>{const ps=unitPaints(u);h+=`<div class="card tap" onclick="nav('#/unit/${u.id}')"><div class="row">
   ${u.photos&&u.photos[0]?`<img class="thumb" src="${u.photos[0]}" alt="">`:`<div class="thumb" style="display:flex;align-items:center;justify-content:center;font-size:24px">🗿</div>`}
   <div class="grow"><div class="t ell">${esc(u.name)} <span class="mu small">×${esc(u.count||1)}</span></div>
-  <div class="mu small">${(u.zones||[]).length} ${esc(t("zones").toLowerCase())}${ue.get(u.id).rem?` · <span class="tm">⏱ ≈ ${esc(fmtDur(ue.get(u.id).rem))}</span>`:""}</div>
+  <div class="mu small">${esc(nSteps(allSteps(u).length))}${ue.get(u.id).rem?` · <span class="tm">⏱ ≈ ${esc(fmtDur(ue.get(u.id).rem))}</span>`:""}</div>
   <div class="sws" style="margin-top:5px">${ps.slice(0,14).map(k=>swHtml(getPaint(k).hex)).join("")}</div></div>
   <span class="chip st-${u.status||"unbuilt"}">${esc(stat(u.status||"unbuilt"))}</span></div></div>`;});
  h+=`</main><button class="fab" onclick="A.unitForm('${aid}')">＋ ${esc(t("newUnit"))}</button>`;$("#app").innerHTML=h;}
 
-function viewUnit(id){const u=S.units.get(id);const a=S.armies.get(u.armyId);
+let unitPart={};
+function stepRowHtml(st,num,TS,onclick,bt,drag){const e=stepEst(st,TS);const np=(st.items||[]).filter(x=>x.paint).length;const showPart=!(st.part&&bt&&norm(st.part)===norm(bt));
+ return `<div class="step ${st.done?"done":""}" data-sid="${st.id}" onclick="${onclick}"><div class="n">${num}</div><div class="grow"><div class="tech">${esc(tech(st.technique))}${showPart?` <span class="pc ${st.part?"":"all"}">${esc(partLabel(st.part))}</span>`:""}${e?` <span class="tm">⏱ ${e.tech?"~":""}${esc(fmtDur(e.pm))}${esc(t("perMini"))}</span>`:""}${np>1?` <span class="mu small">· ${esc(t("mix"))}</span> ${swHtml(mixHex(st.items))}`:""}</div>${stepLine(st)}${st.note?`<div class="mu small" style="margin-top:3px">${esc(st.note)}</div>`:""}${st.src?`<div class="mu small" style="margin-top:3px">↳ ${esc(t("basedOn"))}: ${esc(st.src.title||"")}${st.src.author?" · "+esc(st.src.author):""}</div>`:""}</div>${st.photo?`<img class="thumb" style="width:40px;height:40px" src="${st.photo}" alt="">`:""}</div>`;}
+function viewUnit(id){const u=S.units.get(id);const a=S.armies.get(u.armyId);const steps=allSteps(u);
  let h=header(u.name,"#/army/"+u.armyId,`<button class="ib" onclick="A.unitMenu('${id}')" aria-label="menu">⋯</button>`)+"<main>";
- h+=`<div class="mu" style="margin:0 2px 8px">${esc(a?a.name:"")} · ×${esc(u.count||1)} ${esc(t("minis"))}</div>`;
+ if(LS.get("migratedMsg",0)) h+=`<div class="banner"><span class="grow">ℹ️ ${esc(t("migrated"))}</span><button class="btn sm" onclick="LS.set('migratedMsg',0);route()">OK</button></div>`;
+ h+=`<div class="mu" style="margin:0 2px 8px">${esc(a?a.name:"")} · ×${esc(u.count||1)} ${esc(t("minis"))}${u.origin&&u.origin.author?" · "+esc(t("recipeBy",{x:u.origin.author})):""}</div>`;
  h+=`<div class="seg">${STATUS_KEYS.map(s=>`<button class="${(u.status||"unbuilt")===s?"on":""}" onclick="A.setStatus('${id}','${s}')">${esc(stat(s))}</button>`).join("")}</div>`;
  h+=`<h2>${esc(t("photos"))}</h2><div class="photos">${(u.photos||[]).map((p,i)=>`<img src="${p}" alt="" onclick="A.photoView('${id}',${i})">`).join("")}<button class="addph" onclick="A.addPhoto('${id}')">＋</button></div>`;
  const TS=timeStats(),E=unitEst(u,TS);
@@ -275,44 +325,52 @@ function viewUnit(id){const u=S.units.get(id);const a=S.armies.get(u.armyId);
   if(!E.known&&!E.logged) h+=`<div class="mu small">${esc(t("noTimeData"))}</div>`;
   else h+=`<div class="kv"><span>${esc(t("estPerMini"))}</span><span>≈ ${esc(fmtDur(E.per))}</span><span>${esc(t("estUnit"))} (×${E.n})</span><span>≈ ${esc(fmtDur(E.total))}</span><span>${esc(t("remaining"))}</span><span><b>≈ ${esc(fmtDur(E.rem))}</b></span><span>${esc(t("logged"))}</span><span>${esc(fmtDur(E.logged))}</span></div>${E.miss?`<div class="mu small" style="margin-top:6px">${esc(t("missingSteps",{n:E.miss}))}</div>`:""}${E.tech?`<div class="mu small" style="margin-top:4px">${esc(t("byTech"))}</div>`:""}`;
   h+=`</div>`;}
- h+=`<h2>${esc(t("zones"))}</h2>`;
- if(!(u.zones||[]).length) h+=`<div class="card mu">${esc(t("noZones"))}</div>`;
- (u.zones||[]).forEach(z=>{const steps=z.steps||[];const done=steps.filter(s=>s.done).length;
-  h+=`<div class="card zone"><div class="row" style="margin-bottom:6px">${z.photo?`<img class="thumb" style="width:44px;height:44px" src="${z.photo}" alt="">`:""}
-  <div class="grow"><h3 class="ell">${esc(z.name)}</h3><div class="mu small">${steps.length} ${esc(t("steps"))}${done?` · ${done}/${steps.length} ✓`:""}${zoneEst(z,TS)?` · <span class="tm">⏱ ${esc(fmtDur(zoneEst(z,TS)))}${esc(t("perMini"))}</span>`:""}</div></div>
-  <button class="ib" onclick="A.zoneForm('${id}','${z.id}')" aria-label="edit">✎</button>
-  ${steps.length?`<button class="btn sm pri" onclick="nav('#/paint/${id}/${z.id}')">▶ ${esc(t("paintMode"))}</button>`:""}</div>`;
-  steps.forEach((st,i)=>{h+=`<div class="step ${st.done?"done":""}" onclick="A.stepForm('${id}','${z.id}','${st.id}')"><div class="n">${i+1}</div><div class="grow"><div class="tech">${esc(tech(st.technique))}${(()=>{const e=stepEst(st,TS);return e?` <span class="tm">⏱ ${e.tech?"~":""}${esc(fmtDur(e.pm))}${esc(t("perMini"))}</span>`:""})()}${(st.items||[]).filter(x=>x.paint).length>1?` <span class="mu small">· ${esc(t("mix"))}</span> ${swHtml(mixHex(st.items))}`:""}</div>${stepLine(st)}${st.note?`<div class="mu small" style="margin-top:3px">${esc(st.note)}</div>`:""}</div>${st.photo?`<img class="thumb" style="width:40px;height:40px" src="${st.photo}" alt="">`:""}</div>`;});
-  h+=`<button class="btn sm" style="margin-top:8px" onclick="A.stepForm('${id}','${z.id}')">＋ ${esc(t("addStep"))}</button></div>`;});
- h+=`<button class="btn blk" onclick="A.zoneForm('${id}')">＋ ${esc(t("newZone"))}</button></main>`;$("#app").innerHTML=h;}
+ h+=`<div class="row" style="margin:18px 2px 8px"><h2 style="margin:0;flex:1">${esc(t("phases"))}</h2>${steps.length?`<button class="btn sm pri" onclick="nav('#/paint/${id}/all')">▶ ${esc(t("paintAll"))}</button>`:""}</div>`;
+ const parts=[...new Set(steps.map(s=>(s.part||"").trim()))];let pf=unitPart[id];if(pf!=null&&!parts.includes(pf)) pf=unitPart[id]=null;
+ if(parts.length>1) h+=`<div class="seg">${[null].concat(parts.sort((x,y)=>(!x?-1:!y?1:x.localeCompare(y)))).map(p=>`<button class="${pf===p?"on":""}" onclick='A.partFilter(${JSON.stringify(id)},${esc(JSON.stringify(p))})'>${esc(p==null?t("allParts"):partLabel(p))}</button>`).join("")}</div>`;
+ if(pf){const ph=(u.partPhotos||{})[pf];h+=`<div class="card row"><div class="grow mu small">${esc(t("partPhoto",{x:pf}))}</div>${ph?`<img class="thumb" src="${ph}" alt="" onclick='A.partPhoto(${JSON.stringify(id)},${esc(JSON.stringify(pf))})'>`:`<button class="addph" style="width:56px;height:56px;font-size:20px" onclick='A.partPhoto(${JSON.stringify(id)},${esc(JSON.stringify(pf))})'>＋</button>`}</div>`;}
+ if(!(u.blocks||[]).length) h+=`<div class="card mu">${esc(t("noZones"))}</div>`;
+ let num=0;h+=`<div id="blocks">`;
+ (u.blocks||[]).forEach(b=>{const bs=b.steps||[];const vis=bs.filter(st=>pf==null||(st.part||"").trim()===pf);const base=num;num+=bs.length;if(pf!=null&&!vis.length) return;
+  const done=vis.filter(s=>s.done).length;const est=stepsEst(vis,TS);const bt=blockTitle(u,b);
+  h+=`<div class="card zone" data-bid="${b.id}"><div class="row" style="margin-bottom:6px"><div class="grow" data-dragblock onclick="A.blockForm('${id}','${b.id}')" style="cursor:pointer"><h3 class="ell">${esc(bt)} <span class="mu" style="font-size:15px">✎</span></h3><div class="mu small">${esc(nSteps(vis.length))}${hasMinis(u,b)?` · <b style="color:var(--tx)">×${esc(b.minis)} ${esc(t("minis"))}</b>`:""}${done?` · ${done}/${vis.length} ✓`:""}${est?` · <span class="tm">⏱ ${esc(fmtDur(est))}${esc(t("perMini"))}</span>`:""}</div></div>
+  <button class="btn sm" onclick="A.addMenu('${id}','${b.id}')" aria-label="add">＋</button>
+  ${vis.length?`<button class="btn sm pri" onclick="nav('#/paint/${id}/${b.id}${pf!=null?"/"+encodeURIComponent(pf):""}')">▶ ${esc(t("paintMode"))}</button>`:""}</div>`;
+  h+=`<div class="bsteps" data-bid="${b.id}">`;bs.forEach((st,k)=>{if(pf!=null&&(st.part||"").trim()!==pf) return;h+=stepRowHtml(st,base+k+1,TS,`A.stepForm(A.unitCtx('${id}'),'${st.id}')`,bt,pf==null);});
+  h+=`</div></div>`;});h+=`</div>`;
+ h+=`<button class="btn blk" onclick="A.blockForm('${id}')">＋ ${esc(t("addPhase"))}</button>${(u.blocks||[]).length&&pf==null?`<div class="mu small" style="text-align:center;margin-top:8px">☝ ${esc(t("dragHint"))}</div>`:""}</main>`;$("#app").innerHTML=h;initDrag("unit",id,pf==null);}
 
-function viewPaintMode(uid_,zid){const u=S.units.get(uid_);const z=(u.zones||[]).find(x=>x.id===zid);if(!z||!(z.steps||[]).length) return nav("#/unit/"+uid_);
+function viewPaintMode(uid_,gid,pfRaw){const u=S.units.get(uid_);const pf=pfRaw!=null?decodeURIComponent(pfRaw):null;
+ const list=[];(u.blocks||[]).forEach(b=>{if(gid!=="all"&&b.id!==gid) return;(b.steps||[]).forEach(st=>{if(pf==null||(st.part||"").trim()===pf) list.push({st,b});});});
+ if(!list.length) return nav("#/unit/"+uid_);
+ const key=gid+(pf!=null?"/"+pf:"");const gb=(u.blocks||[]).find(b=>b.id===gid);const title=(gid==="all"?t("paintAll"):blockTitle(u,gb))+(pf!=null?" · "+partLabel(pf):"");
  $("#tabs").style.display="none";requestWake();
- let i=z.steps.findIndex(s=>!s.done);if(i<0) i=z.steps.length-1;
+ let i=list.findIndex(x=>!x.st.done);if(i<0) i=list.length-1;
  const TS=timeStats();
- let T=LS.get("pmT",null);if(!T||T.u!==uid_||T.z!==zid){T={u:uid_,z:zid,acc:0,start:null,batch:LS.get("batch."+uid_,Math.max(1,+u.count||1))};}
- else{const k=z.steps.findIndex(s=>s.id===T.s);if(k>=0) i=k;}
+ const batchOf=b=>Math.max(1,+LS.get("batch."+uid_+"."+b.id,0)||bMinis(u,b));
+ let T=LS.get("pmT",null);if(!T||T.u!==uid_||T.z!==key){T={u:uid_,z:key,acc:0,start:null};}
+ else{const k=list.findIndex(x=>x.st.id===T.s);if(k>=0) i=k;}
  const el=()=>T.acc+(T.start?(Date.now()-T.start)/1000:0);
- const saveT=()=>{T.s=z.steps[i]&&z.steps[i].id;if(T.acc||T.start) LS.set("pmT",T);else LS.set("pmT",null);};
- const commit=()=>{const sec=Math.round(el());const st=z.steps[i];if(sec>=5&&st){(st.times=st.times||[]).push({at:Date.now(),sec,minis:Math.max(1,+T.batch||1)});put("units",u);toast(t("timeSaved",{x:fmtDur(sec)}));}T.acc=0;T.start=T.start?Date.now():null;};
+ const saveT=()=>{T.s=list[i]&&list[i].st.id;if(T.acc||T.start) LS.set("pmT",T);else LS.set("pmT",null);};
+ const commit=()=>{const sec=Math.round(el());const x=list[i];if(sec>=5&&x){(x.st.times=x.st.times||[]).push({at:Date.now(),sec,minis:batchOf(x.b)});put("units",u);toast(t("timeSaved",{x:fmtDur(sec)}));}T.acc=0;T.start=T.start?Date.now():null;};
  const tick=()=>{const e=$("#pmt");if(!e){clearInterval(pmTick);return;}e.textContent=fmtClock(el());};
  clearInterval(pmTick);pmTick=setInterval(tick,1000);
- const draw=()=>{saveT();const st=z.steps[i];const se=stepEst(st,TS);const n=z.steps.length;const its=(st.items||[]).filter(x=>x.paint);const mh=mixHex(its);
-  $("#app").innerHTML=`<div class="pm"><div class="row"><button class="ib" onclick="A.pmExit()">✕</button><div class="grow t ell">${esc(u.name)} · ${esc(z.name)}</div><button class="btn sm" onclick="A.pmReset()">${esc(t("reset"))}</button></div>
-  <div class="dots">${z.steps.map((s,k)=>`<i class="${s.done?"d":""} ${k===i?"c":""}"></i>`).join("")}</div>
-  <div class="tmr ${T.start?"on":""}"><div class="tt" id="pmt">${fmtClock(el())}</div><button class="btn sm ${T.start?"":"pri"}" onclick="A.pmTog()">${T.start?"⏸ "+esc(t("pause")):"▶ "+esc(t("start"))}</button><span class="grow"></span><label class="mu small">${esc(t("batch"))} <input id="pmb" type="number" min="1" inputmode="numeric" value="${esc(T.batch)}" onchange="A.pmBatch(this.value)"></label></div>
-  ${se?`<div class="mu small" style="text-align:center">⏱ ${se.tech?"~":""}${esc(fmtDur(se.pm))}${esc(t("perMini"))} · ${esc(t("batch").toLowerCase())} ≈ ${esc(fmtDur(se.pm*Math.max(1,+T.batch||1)))}</div>`:`<div class="mu small" style="text-align:center">${esc(t("timeHint"))}</div>`}
-  <div class="body"><div class="mu">${esc(t("step"))} ${i+1} ${esc(t("of"))} ${n}</div><div class="tech">${esc(tech(st.technique))}</div>
+ const draw=()=>{saveT();const {st,b}=list[i];const se=stepEst(st,TS);const n=list.length;const its=(st.items||[]).filter(x=>x.paint);const mh=mixHex(its);const ref=st.photo||(u.partPhotos||{})[(st.part||"").trim()];const bt=blockTitle(u,b);const bat=batchOf(b);
+  $("#app").innerHTML=`<div class="pm"><div class="row"><button class="ib" onclick="A.pmExit()">✕</button><div class="grow t ell">${esc(u.name)} · ${esc(title)}</div><button class="btn sm" onclick="A.pmReset()">${esc(t("reset"))}</button></div>
+  <div class="dots">${list.map((x,k)=>`<i class="${x.st.done?"d":""} ${k===i?"c":""}"></i>`).join("")}</div>
+  <div class="tmr ${T.start?"on":""}"><div class="tt" id="pmt">${fmtClock(el())}</div><button class="btn sm ${T.start?"":"pri"}" onclick="A.pmTog()">${T.start?"⏸ "+esc(t("pause")):"▶ "+esc(t("start"))}</button><span class="grow"></span><label class="mu small">${esc(t("batch"))} <input id="pmb" type="number" min="1" inputmode="numeric" value="${esc(bat)}" onchange="A.pmBatch(this.value)"></label></div>
+  ${se?`<div class="mu small" style="text-align:center">⏱ ${se.tech?"~":""}${esc(fmtDur(se.pm))}${esc(t("perMini"))} · ${esc(t("batch").toLowerCase())} ≈ ${esc(fmtDur(se.pm*bat))}</div>`:`<div class="mu small" style="text-align:center">${esc(t("timeHint"))}</div>`}
+  <div class="body"><div class="mu">${esc(t("step"))} ${i+1} ${esc(t("of"))} ${n} · ${esc(bt)}${hasMinis(u,b)?" · ×"+esc(b.minis):""}</div><div class="tech">${esc(tech(st.technique))}</div><div><span class="pc ${st.part?"":"all"}" style="font-size:15px">${esc(partLabel(st.part))}</span></div>
   ${mh?`<div class="mixbig" style="background:#${mh}"></div>`:""}
   <div>${its.map(x=>{const p=getPaint(x.paint);return `<div class="pl">${swHtml(p.hex,"lg")}<div style="text-align:left"><div class="t">${esc(p.name)}${its.length>1?` · ${esc(x.parts||1)} ${esc(partsW(x.parts))}`:""}</div><div class="mu small">${esc(p.brand)} ${esc(p.set)}</div></div></div>`}).join("")}</div>
-  ${st.note?`<div style="font-size:17px;max-width:520px">${esc(st.note)}</div>`:""}${st.photo?`<img src="${st.photo}" alt="">`:z.photo?`<img src="${z.photo}" alt="">`:""}</div>
+  ${st.note?`<div style="font-size:17px;max-width:520px">${esc(st.note)}</div>`:""}${ref?`<img src="${ref}" alt="">`:""}</div>
   <div class="ctr"><button class="btn" ${i===0?"disabled style='opacity:.4'":""} onclick="A.pmGo(-1)">← ${esc(t("prev"))}</button><button class="btn pri" onclick="A.pmDone()">${esc(i===n-1?t("finish"):t("doneNext"))}</button></div></div>`;};
- A.pmGo=d=>{const j=Math.max(0,Math.min(z.steps.length-1,i+d));if(j===i) return;commit();i=j;draw();};
- A.pmDone=()=>{commit();z.steps[i].done=true;put("units",u);if(i<z.steps.length-1){i++;draw();}else{T.start=null;LS.set("pmT",null);toast(t("allDone"));nav("#/unit/"+uid_);}};
+ A.pmGo=d=>{const j=Math.max(0,Math.min(list.length-1,i+d));if(j===i) return;commit();i=j;draw();};
+ A.pmDone=()=>{commit();list[i].st.done=true;put("units",u);if(i<list.length-1){i++;draw();}else{T.start=null;LS.set("pmT",null);toast(t("allDone"));nav("#/unit/"+uid_);}};
  A.pmTog=()=>{if(T.start){T.acc=el();T.start=null;}else T.start=Date.now();draw();};
- A.pmBatch=v=>{T.batch=Math.max(1,parseInt(v)||1);LS.set("batch."+uid_,T.batch);draw();};
+ A.pmBatch=v=>{LS.set("batch."+uid_+"."+list[i].b.id,Math.max(1,parseInt(v)||1));draw();};
  A.pmExit=()=>{commit();T.start=null;LS.set("pmT",null);nav("#/unit/"+uid_);};
- A.pmReset=async()=>{if(!(await askConfirm(t("resetDone")))) return;z.steps.forEach(s=>s.done=false);put("units",u);i=0;draw();};
+ A.pmReset=async()=>{if(!(await askConfirm(t("resetDone")))) return;list.forEach(x=>x.st.done=false);put("units",u);i=0;draw();};
  draw();}
 async function requestWake(){try{if(navigator.wakeLock) wakeLock=await navigator.wakeLock.request("screen");}catch(e){}}
 let pmTick=null;
@@ -354,14 +412,128 @@ function viewShop(){const miss=new Map();
  if(wants.length){h+=`<h2>${esc(t("wishlist"))} (${wants.length})</h2>`;wants.map(getPaint).forEach(p=>{h+=`<div class="card row">${swHtml(p.hex,"lg")}<div class="grow"><div class="t ell">${esc(p.name)}</div><div class="mu small ell">${esc(p.brand)} ${esc(p.set)}</div></div><button class="tg" data-own="${esc(p.key)}" aria-label="${esc(t("markOwned"))}">✓</button></div>`;});}
  h+="</main>";$("#app").innerHTML=h;$("#app").onclick=e=>{const b=e.target.closest("[data-own]");if(b) A.ownShop(b.dataset.own);};A._shop={miss:byBrand,wants:wants.map(getPaint)};}
 
-function viewSettings(){const last=LS.get("lastExport",0);
- let h=header(t("settings"))+`<main>
+function viewSettings(){const last=LS.get("lastExport",0);const phs=phases();const cps=customParts();
+ let h=header(t("settings"),"",`<a class="ib" href="${KOFI}" target="_blank" rel="noopener" aria-label="Ko-fi" title="Ko-fi">☕</a>`)+`<main>
  <h2>${esc(t("language"))}</h2><div class="seg"><button class="${LANG==="es"?"on":""}" onclick="A.lang('es')">Español</button><button class="${LANG==="en"?"on":""}" onclick="A.lang('en')">English</button></div>
+ <h2>${esc(t("author"))}</h2><div class="card"><input class="in" id="sau" value="${esc(meta("author",""))}" placeholder="${LANG==="es"?"Tu nombre o @alias":"Your name or @handle"}" onchange="A.setAuthor(this.value)"><div class="mu small" style="margin-top:6px">${esc(t("authorHint"))}</div></div>
+ <h2>${esc(t("phasesSug"))}</h2><div class="card"><div class="mu small" style="margin-bottom:6px">${esc(t("phasesHint"))}</div>
+ ${phs.map((p,i)=>`<div class="item"><span class="grow">${esc(phaseName(p.id))}</span><button class="ib" style="font-size:16px;${i?"":"opacity:.3"}" ${i?"":"disabled"} onclick="A.phaseMv('${p.id}',-1)">↑</button><button class="ib" style="font-size:16px;${i<phs.length-1?"":"opacity:.3"}" ${i<phs.length-1?"":"disabled"} onclick="A.phaseMv('${p.id}',1)">↓</button><button class="ib" style="font-size:16px" onclick="A.phaseRen('${p.id}')">✎</button><button class="ib" style="font-size:16px" onclick="A.phaseDel('${p.id}')">✕</button></div>`).join("")}
+ <button class="btn sm" style="margin-top:4px" onclick="A.phaseAdd()">＋ ${esc(t("addPhase"))}</button></div>
+ <h2>${esc(t("customParts"))}</h2><div class="card"><div class="mu small" style="margin-bottom:6px">${esc(t("partsHint",{x:PART_SUG[LANG].join(", ")}))}</div>
+ ${cps.length?cps.map(x=>`<div class="item"><span class="grow">${esc(x)}</span><button class="ib" style="font-size:16px" onclick='A.partDel(${esc(JSON.stringify(x))})'>✕</button></div>`).join(""):`<div class="mu small">${esc(t("noCustomParts"))}</div>`}</div>
  <h2>${esc(t("backup"))}</h2><div class="card"><div class="mu" style="margin-bottom:8px">${esc(t("backupHint"))}</div><div class="mu small" style="margin-bottom:10px">${esc(t("lastBackup"))}: ${esc(fmtDate(last))}</div>
  <div class="row"><button class="btn pri grow" onclick="A.exportData()">⬇ ${esc(t("exportBtn"))}</button><button class="btn grow" onclick="A.importData()">⬆ ${esc(t("importBtn"))}</button></div></div>
+ <h2>${esc(t("kofi"))}</h2><div class="card"><div class="mu" style="margin-bottom:10px">${esc(t("kofiHint"))}</div><a class="kofi" href="${KOFI}" target="_blank" rel="noopener">${esc(t("kofiBtn"))}</a><div class="mu small" style="margin-top:8px">${esc(t("kofiNote"))}</div></div>
  <h2>${esc(t("install"))}</h2><div class="card mu">${esc(t("installHint"))}</div>
- <h2>${esc(t("about"))}</h2><div class="card"><div class="kv"><span>${esc(t("version"))}</span><span>${VERSION}</span><span>${esc(t("catalog"))}</span><span>${esc(t("catalogInfo",{n:CAT.list.length.toLocaleString(),b:CAT.brands.length}))} <a href="https://github.com/Arcturus5404/miniature-paints" target="_blank" rel="noopener">GitHub</a></span></div><div class="mu small" style="margin-top:8px">${esc(t("offline"))}</div></div>
+ <h2>${esc(t("about"))}</h2><div class="card"><div class="kv"><span>${esc(t("version"))}</span><span>${VERSION}</span><span>${esc(t("catalog"))}</span><span>${esc(t("catalogInfo",{n:CAT.list.length.toLocaleString(),b:CAT.brands.length}))} <a href="https://github.com/Arcturus5404/miniature-paints" target="_blank" rel="noopener">GitHub</a></span></div><div class="mu small" style="margin-top:8px">${esc(t("offline"))}</div><div class="small" style="margin-top:8px"><a href="${KOFI}" target="_blank" rel="noopener">${esc(t("kofiBtn"))}</a></div></div>
  <button class="btn bad blk" style="margin-top:18px" onclick="A.wipe()">${esc(t("wipe"))}</button></main>`;$("#app").innerHTML=h;}
+
+/* ---------- v1.2: compartir, tarjeta, biblioteca, ajustes ---------- */
+function askText(title,label,val){return new Promise(res=>{let done=false;openSheet({title,body:`<label class="f">${esc(label)}</label><input class="in" id="atx" value="${esc(val||"")}">`,foot:`<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
+ onMount(ov,close){const ok=()=>{done=true;const v=$("#atx",ov).value.trim();close();res(v||null);};ov.querySelector("[data-ok]").onclick=ok;$("#atx",ov).onkeydown=e=>{if(e.key==="Enter") ok();};setTimeout(()=>$("#atx",ov).focus(),50);
+  new MutationObserver((m,o)=>{if(!ov.isConnected){o.disconnect();if(!done) res(null);}}).observe(document.body,{childList:true});}});});}
+const fileSafe=s=>norm(s).replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"receta";
+async function shareBlob(blob,name,type){let shared=false;
+ try{const file=new File([blob],name,{type});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:name});shared=true;}}catch(e){if(e&&e.name==="AbortError") return "abort";}
+ if(!shared) downloadBlob(blob,name);return "ok";}
+function downloadBlob(blob,name){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
+function customPaintsOf(stepsList){const ks=new Set();stepsList.forEach(st=>(st.items||[]).forEach(i=>i.paint&&i.paint.startsWith("u:")&&ks.add(i.paint)));return [...ks].map(k=>S.paints.get(k)).filter(Boolean);}
+function shareableUnit(u){const o=clone(u);o.status="unbuilt";(o.blocks||[]).forEach(b=>b.steps=(b.steps||[]).map(s=>{delete s.times;delete s.from;s.done=false;return s;}));
+ if(!o.origin){const au=meta("author","");if(au) o.origin={author:au};}delete o.updatedAt;return o;}
+function pack(kind,data){return {app:"paint-tracker",format:2,kind,author:meta("author",""),exportedAt:new Date().toISOString(),data};}
+function importUnitCopy(src,armyId){const u=clone(src);u.id=uid();u.armyId=armyId;u.createdAt=Date.now();migrateUnit(u);
+ u.blocks=(u.blocks||[]).map(b=>Object.assign(b,{id:uid(),steps:(b.steps||[]).map(s=>{s.id=uid();delete s.from;s.times=[];s.done=false;return s;})}));put("units",u);allSteps(u).forEach(s=>rememberPart(s.part));return u;}
+function importPaints(ps){(ps||[]).forEach(p=>{if(p&&p.id&&!S.paints.has(p.id)) put("paints",p,false);});}
+function libCopy(e){const src={id:e.id,title:e.title,author:e.author||"",url:e.url||""};return (e.steps||[]).map(s=>{const o=clone(s);o.id=uid();o.done=false;o.times=[];delete o.from;o.src=src;return o;});}
+function stepsSummary(st){return tech(st.technique)+" · "+partLabel(st.part)+((st.items||[]).filter(i=>i.paint).length?" · "+(st.items||[]).filter(i=>i.paint).map(i=>getPaint(i.paint).name).join(" + "):"");}
+
+/* ----- tarjeta PNG ----- */
+function loadImg(src){return new Promise(r=>{if(!src) return r(null);const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src;});}
+function wrapLines(ctx,txt,maxW){const words=String(txt||"").split(/\s+/);const out=[];let line="";words.forEach(w=>{const tt=line?line+" "+w:w;if(ctx.measureText(tt).width>maxW&&line){out.push(line);line=w;}else line=tt;});if(line) out.push(line);return out;}
+function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+async function drawCard(u){const W=1080,P=64,F="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif";const a=S.armies.get(u.armyId);
+ const photo=await loadImg((u.photos||[])[0]);const groups=(u.blocks||[]).filter(b=>(b.steps||[]).length);const author=(u.origin&&u.origin.author)||meta("author","");
+ const srcs=[];allSteps(u).forEach(s=>{if(s.src&&s.src.title&&!srcs.some(x=>x.title===s.src.title&&x.author===s.src.author)) srcs.push(s.src);});
+ const render=(ctx,measure)=>{let y=0;
+  if(photo){const ph=Math.round(W*0.72);if(!measure){const s=Math.max(W/photo.width,ph/photo.height),w=photo.width*s,h=photo.height*s;ctx.save();ctx.beginPath();ctx.rect(0,0,W,ph);ctx.clip();ctx.drawImage(photo,(W-w)/2,(ph-h)/2,w,h);ctx.restore();
+    const g=ctx.createLinearGradient(0,ph-220,0,ph);g.addColorStop(0,"rgba(20,21,25,0)");g.addColorStop(1,"rgba(20,21,25,1)");ctx.fillStyle=g;ctx.fillRect(0,ph-220,W,220);}y=ph-40;}else y=P+10;
+  ctx.font=`700 64px ${F}`;wrapLines(ctx,u.name,W-2*P).forEach(l=>{y+=70;if(!measure){ctx.fillStyle="#ecedf1";ctx.fillText(l,P,y);}});
+  ctx.font=`400 34px ${F}`;const sub=[a&&a.name,a&&a.faction,"×"+(u.count||1)].filter(Boolean).join(" · ");y+=50;if(!measure){ctx.fillStyle="#9a9fad";ctx.fillText(sub,P,y);}
+  if(author){y+=48;ctx.font=`600 32px ${F}`;if(!measure){ctx.fillStyle="#e2a63c";ctx.fillText(t("recipeBy",{x:author}),P,y);}}
+  y+=24;let n=0;
+  groups.forEach(g=>{y+=40;ctx.font=`700 30px ${F}`;y+=34;if(!measure){ctx.fillStyle="#e2a63c";ctx.fillText(blockTitle(u,g).toUpperCase()+(hasMinis(u,g)?"  ·  ×"+g.minis:""),P,y);ctx.fillStyle="#323640";ctx.fillRect(P,y+14,W-2*P,2);}y+=22;
+   g.steps.forEach(st=>{n++;y+=26;const top=y;
+    if(!measure){ctx.fillStyle="#323640";ctx.beginPath();ctx.arc(P+22,top+22,22,0,7);ctx.fill();ctx.fillStyle="#ecedf1";ctx.font=`600 24px ${F}`;ctx.textAlign="center";ctx.fillText(String(n),P+22,top+31);ctx.textAlign="left";}
+    const x=P+64;ctx.font=`600 34px ${F}`;const tn=tech(st.technique);if(!measure){ctx.fillStyle="#ecedf1";ctx.fillText(tn,x,top+34);}
+    const tw=ctx.measureText(tn).width;ctx.font=`500 24px ${F}`;const pl=partLabel(st.part);const showP=!(st.part&&norm(st.part)===norm(blockTitle(u,g)));const cw=ctx.measureText(pl).width+28;
+    if(!measure&&showP){ctx.fillStyle=st.part?"#2c3a4a":"#323640";rr(ctx,x+tw+16,top+6,cw,36,18);ctx.fill();ctx.fillStyle=st.part?"#a9cdf0":"#9a9fad";ctx.fillText(pl,x+tw+30,top+32);}
+    y=top+44;const its=(st.items||[]).filter(i=>i.paint);
+    its.forEach(it=>{const p=getPaint(it.paint);y+=46;if(!measure){ctx.fillStyle="#"+p.hex;ctx.beginPath();ctx.arc(x+18,y-12,18,0,7);ctx.fill();ctx.strokeStyle="rgba(255,255,255,.25)";ctx.lineWidth=2;ctx.stroke();
+      ctx.fillStyle="#ecedf1";ctx.font=`500 30px ${F}`;let nm=p.name+(its.length>1?"  ·  "+(it.parts||1)+" "+partsW(it.parts):"");ctx.fillText(nm,x+50,y-2);const nw=ctx.measureText(nm).width;ctx.fillStyle="#9a9fad";ctx.font=`400 24px ${F}`;ctx.fillText(p.brand,x+50+nw+14,y-2);}});
+    if(its.length>1){const mh=mixHex(its);y+=46;if(!measure){ctx.fillStyle="#"+mh;ctx.beginPath();ctx.arc(x+18,y-12,18,0,7);ctx.fill();ctx.fillStyle="#9a9fad";ctx.font=`italic 400 26px ${F}`;ctx.fillText(t("mix"),x+50,y-3);}}
+    if(st.note){ctx.font=`400 26px ${F}`;wrapLines(ctx,st.note,W-x-P).slice(0,3).forEach(l=>{y+=36;if(!measure){ctx.fillStyle="#9a9fad";ctx.fillText(l,x,y);}});}
+    y+=8;});});
+  y+=50;if(srcs.length){ctx.font=`400 24px ${F}`;srcs.forEach(sc=>{wrapLines(ctx,t("basedOn")+": "+sc.title+(sc.author?" · "+sc.author:""),W-2*P).forEach(l=>{y+=32;if(!measure){ctx.fillStyle="#9a9fad";ctx.fillText(l,P,y);}});});y+=16;}
+  y+=20;if(!measure){ctx.fillStyle="#323640";ctx.fillRect(P,y,W-2*P,2);}y+=50;ctx.font=`600 28px ${F}`;if(!measure){ctx.fillStyle="#ecedf1";ctx.fillText("🎨 Paint Tracker",P,y);ctx.font=`400 24px ${F}`;ctx.fillStyle="#9a9fad";ctx.textAlign="right";ctx.fillText("subutaidev.github.io/PaintTracker",W-P,y);ctx.textAlign="left";}
+  return y+P;};
+ const c=document.createElement("canvas");c.width=W;c.height=10;let ctx=c.getContext("2d");const H=Math.ceil(render(ctx,true));
+ c.height=H;ctx=c.getContext("2d");ctx.fillStyle="#141519";ctx.fillRect(0,0,W,H);render(ctx,false);return c;}
+
+/* ----- biblioteca ----- */
+let libQ="",libTag="";
+const libEntries=()=>[...S.lib.values()].sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+function libThumb(e){if(e.photo) return `<img class="thumb" src="${e.photo}" alt="">`;const ps=[];(e.steps||[]).forEach(st=>(st.items||[]).forEach(i=>i.paint&&ps.push(getPaint(i.paint).hex)));
+ return `<div class="thumb" style="display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:3px;padding:6px">${ps.slice(0,6).map(h=>`<span class="sw" style="width:14px;height:14px;border-width:1px;background:#${esc(h)}"></span>`).join("")||"📖"}</div>`;}
+function viewLib(){const all=libEntries();const tags=[...new Set(all.flatMap(e=>e.tags||[]))].sort((a,b)=>a.localeCompare(b));if(libTag&&!tags.includes(libTag)) libTag="";
+ let h=header(t("libTitle"),"",`<button class="ib" onclick="A.importData()" aria-label="${esc(t("importBtn"))}" title="${esc(t("importAny"))}">⬆</button>${all.length?`<button class="ib" onclick="A.exportLib()" aria-label="${esc(t("exportLib"))}" title="${esc(t("exportLib"))}">⇪</button>`:""}`)+"<main>";
+ if(!all.length) h+=`<div class="empty"><div class="big">📚</div><div class="mu">${esc(t("libEmpty"))}</div></div>`;
+ else{h+=`<input class="in" id="lq" placeholder="${esc(t("libSearch"))}" value="${esc(libQ)}" autocomplete="off">`;
+  if(tags.length) h+=`<div class="seg" style="margin-top:8px"><button class="${libTag?"":"on"}" data-tg="">${esc(t("all"))}</button>${tags.map(x=>`<button class="${libTag===x?"on":""}" data-tg="${esc(x)}">${esc(x)}</button>`).join("")}</div>`;
+  h+=`<div id="ll" style="margin-top:8px"></div>`;}
+ h+=`</main><button class="fab" onclick="A.libForm()">＋ ${esc(t("libNew"))}</button>`;$("#app").innerHTML=h;if(!all.length) return;
+ const draw=()=>{const toks=norm(libQ).split(/\s+/).filter(Boolean);const res=all.filter(e=>(!libTag||(e.tags||[]).includes(libTag))&&toks.every(x=>norm([e.title,e.author,(e.tags||[]).join(" ")].join(" ")).includes(x)));
+  $("#ll").innerHTML=res.map(e=>`<div class="card tap row" onclick="nav('#/libe/${e.id}')">${libThumb(e)}<div class="grow"><div class="t ell">${esc(e.title)}</div><div class="mu small ell">${esc(e.author||"")}${e.author?" · ":""}${esc(nSteps((e.steps||[]).length))}</div><div>${(e.tags||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div></div></div>`).join("")||`<div class="empty mu">${esc(t("noResults"))}</div>`;};
+ $("#lq").oninput=e=>{libQ=e.target.value;draw();};document.querySelectorAll(".seg [data-tg]").forEach(b=>b.onclick=()=>{libTag=b.dataset.tg;viewLib();});draw();}
+function viewLibEntry(id){const e=S.lib.get(id);const TS={g:new Map(),tq:new Map()};
+ let h=header(e.title,"#/lib",`<button class="ib" onclick="A.libMenu('${id}')" aria-label="menu">⋯</button>`)+"<main>";
+ if(e.photo) h+=`<img class="cover" style="height:200px" src="${e.photo}" alt="">`;
+ h+=`<div class="card"><div class="kv">${e.author?`<span>${esc(t("author"))}</span><span>${esc(e.author)}</span>`:""}${e.url?`<span>${esc(t("link"))}</span><span class="ell"><a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.url.replace(/^https?:\/\/(www\.)?/,""))}</a></span>`:""}</div>${(e.tags||[]).length?`<div style="margin-top:6px">${e.tags.map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>`:""}</div>`;
+ h+=`<button class="btn pri blk" ${(e.steps||[]).length?"":"disabled style='opacity:.5'"} onclick="A.useInUnit('${id}')">➜ ${esc(t("useInUnit"))}</button><h2>${esc(nSteps((e.steps||[]).length))}</h2>`;
+ if(!(e.steps||[]).length) h+=`<div class="card mu">${esc(t("noZones"))}</div>`;
+ if((e.steps||[]).length){h+=`<div class="card zone"><div class="bsteps" data-bid="lib">`;e.steps.forEach((st,k)=>{h+=stepRowHtml(st,k+1,TS,`A.stepForm(A.libCtx('${id}'),'${st.id}')`,"",true);});h+=`</div></div>`;}
+ h+=`<button class="btn blk" onclick="A.stepForm(A.libCtx('${id}'))">＋ ${esc(t("addStep"))}</button></main>`;$("#app").innerHTML=h;initDrag("lib",id,true);}
+
+/* ---------- arrastrar y soltar con pulsación larga (pasos entre fases, y fases) ---------- */
+function initDrag(kind,id,enabled){const app=$("#app");if(!enabled){app.onpointerdown=null;return;}
+ app.onpointerdown=e=>{if(e.button>0||e.target.closest("button,a,input,select,textarea,img")) return;
+  const hdr=e.target.closest("[data-dragblock]");const stp=!hdr&&e.target.closest(".step[data-sid]");if(!hdr&&!stp) return;
+  const what=hdr?"block":"step";const el=hdr?hdr.closest(".zone"):stp;const x0=e.clientX,y0=e.clientY;let lx=x0,ly=y0;
+  el.classList.add("pressing");
+  const stopPre=()=>{clearTimeout(tm);el.classList.remove("pressing");removeEventListener("pointermove",pre);removeEventListener("pointerup",stopPre);removeEventListener("pointercancel",stopPre);};
+  const pre=ev=>{lx=ev.clientX;ly=ev.clientY;if(Math.hypot(lx-x0,ly-y0)>10) stopPre();};
+  const tm=setTimeout(()=>{stopPre();startDrag(what,el,lx,ly);},450);
+  addEventListener("pointermove",pre);addEventListener("pointerup",stopPre);addEventListener("pointercancel",stopPre);};
+ function startDrag(what,el,cx,cy){const r=el.getBoundingClientRect();
+  const ghost=el.cloneNode(true);ghost.classList.add("ghost");Object.assign(ghost.style,{position:"fixed",left:r.left+"px",top:r.top+"px",width:r.width+"px",zIndex:30,pointerEvents:"none",margin:0});document.body.appendChild(ghost);
+  const ph=document.createElement("div");ph.className="dph";ph.style.height=(what==="step"?r.height:Math.min(r.height,90))+"px";el.after(ph);el.style.display="none";
+  try{navigator.vibrate&&navigator.vibrate(20)}catch(_){}
+  const dy=cy-r.top;let lastY=cy,raf=0;const navH=($("#tabs")&&$("#tabs").offsetHeight)||0;
+  const noTouch=ev=>ev.preventDefault();addEventListener("touchmove",noTouch,{passive:false});const noMenu=ev=>ev.preventDefault();addEventListener("contextmenu",noMenu,true);
+  const before=(items,y)=>{for(const x of items){const b=x.getBoundingClientRect();if(y<b.top+b.height/2) return x;}return null;};
+  const place=y=>{if(what==="block"){const box=$("#blocks");const zs=[...box.children].filter(z=>z.classList.contains("zone")&&z!==el);const tg=before(zs,y);if(tg) tg.before(ph);else box.appendChild(ph);return;}
+   let list=null,best=1e9;document.querySelectorAll(".bsteps").forEach(l=>{const z=(l.closest(".zone")||l).getBoundingClientRect();const d=y<z.top?z.top-y:y>z.bottom?y-z.bottom:0;if(d<best){best=d;list=l;}});if(!list) return;
+   const ss=[...list.children].filter(s=>s.classList.contains("step")&&s!==el);const tg=before(ss,y);if(tg) tg.before(ph);else list.appendChild(ph);};
+  const move=ev=>{lastY=ev.clientY;ghost.style.top=(ev.clientY-dy)+"px";place(ev.clientY);};
+  const loop=()=>{const m=70;if(lastY<m+40) scrollBy(0,-14);else if(lastY>innerHeight-navH-m) scrollBy(0,14);place(lastY);raf=requestAnimationFrame(loop);};raf=requestAnimationFrame(loop);
+  const up=()=>{cancelAnimationFrame(raf);removeEventListener("pointermove",move);removeEventListener("pointerup",up);removeEventListener("pointercancel",up);removeEventListener("touchmove",noTouch);setTimeout(()=>removeEventListener("contextmenu",noMenu,true),300);ghost.remove();
+   const eat=ev=>{ev.stopPropagation();ev.preventDefault();};addEventListener("click",eat,true);setTimeout(()=>removeEventListener("click",eat,true),400);
+   if(what==="block"){const u=S.units.get(id);const order=[...$("#blocks").children].filter(z=>z===ph||(z.classList.contains("zone")&&z!==el)).map(z=>z===ph?el.dataset.bid:z.dataset.bid);
+    u.blocks=order.map(b=>u.blocks.find(x=>x.id===b)).filter(Boolean);put("units",u);route();return;}
+   const list=ph.parentElement;const idx=[...list.children].filter(s=>s===ph||(s.classList.contains("step")&&s!==el)).indexOf(ph);const sid=el.dataset.sid;
+   if(kind==="lib"){const en=S.lib.get(id);const l=en.steps;const st=l.find(x=>x.id===sid);l.splice(l.indexOf(st),1);l.splice(idx,0,st);put("lib",en);route();return;}
+   const u=S.units.get(id);let st=null;for(const b of u.blocks){const i=(b.steps||[]).findIndex(x=>x.id===sid);if(i>=0){st=b.steps.splice(i,1)[0];break;}}
+   const nb=u.blocks.find(b=>b.id===list.dataset.bid);if(st&&nb){(nb.steps=nb.steps||[]).splice(idx,0,st);put("units",u);}route();};
+  addEventListener("pointermove",move);addEventListener("pointerup",up);addEventListener("pointercancel",up);}}
 
 /* ---------- actions ---------- */
 const A={
@@ -383,56 +555,145 @@ const A={
   openSheet({title:id?t("editUnit"):t("newUnit"),body:`<label class="f">${esc(t("name"))}</label><input class="in" id="un" value="${esc(u.name)}"><label class="f">${esc(t("count"))}</label><input class="in" id="uc" type="number" min="1" inputmode="numeric" value="${esc(u.count||1)}">${opts}`,
    foot:`<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
    onMount(ov,close){ov.querySelector("[data-ok]").onclick=()=>{const name=$("#un",ov).value.trim();if(!name) return toast(t("required"));
-     const o=Object.assign({id:id||uid(),armyId:aid,createdAt:Date.now(),status:"unbuilt",zones:[],photos:[]},u,{name,count:Math.max(1,parseInt($("#uc",ov).value)||1)});
-     if(!id){const src=$("#us",ov)&&$("#us",ov).value;if(src&&S.units.has(src)) o.zones=copyZones(S.units.get(src).zones);}
+     const o=Object.assign({id:id||uid(),armyId:aid,createdAt:Date.now(),status:"unbuilt",blocks:[],photos:[]},u,{name,count:Math.max(1,parseInt($("#uc",ov).value)||1)});
+     if(!id){const src=$("#us",ov)&&$("#us",ov).value;if(src&&S.units.has(src)){const su=S.units.get(src);o.blocks=copyBlocks(su.blocks);o.partPhotos=clone(su.partPhotos||{});}}
      put("units",o);const ar=S.armies.get(aid);if(ar) put("armies",ar);close();id?route():nav("#/unit/"+o.id);};if(!id) setTimeout(()=>$("#un",ov).focus(),50);}});},
- unitMenu(id){const u=S.units.get(id);openSheet({title:u.name,body:`<button class="btn blk" data-e>✎ ${esc(t("editUnit"))}</button><div style="height:8px"></div><button class="btn blk" data-d>⧉ ${esc(t("duplicate"))}</button><div style="height:8px"></div><button class="btn bad blk" data-r>${esc(t("del"))}</button>`,
+ unitMenu(id){const u=S.units.get(id);openSheet({title:u.name,body:`<div class="rowbtns"><button class="btn blk" data-e>✎ ${esc(t("editUnit"))}</button><button class="btn blk" data-d>⧉ ${esc(t("duplicate"))}</button>
+  <button class="btn blk" data-c>🖼 ${esc(t("card"))}</button><button class="btn blk" data-s>⇪ ${esc(t("shareUnit"))}</button><button class="btn blk" data-l>📚 ${esc(t("saveToLib"))}</button><button class="btn bad blk" data-r>${esc(t("del"))}</button></div>`,
   onMount(ov,close){ov.querySelector("[data-e]").onclick=()=>{close();A.unitForm(u.armyId,id);};
-   ov.querySelector("[data-d]").onclick=()=>{const o=clone(u);o.id=uid();o.name=u.name+" ("+t("copyOf")+")";o.createdAt=Date.now();o.photos=[];o.status="unbuilt";o.zones=copyZones(u.zones);put("units",o);close();nav("#/unit/"+o.id);};
+   ov.querySelector("[data-d]").onclick=()=>{const o=clone(u);o.id=uid();o.name=u.name+" ("+t("copyOf")+")";o.createdAt=Date.now();o.photos=[];o.status="unbuilt";o.blocks=copyBlocks(u.blocks);o.partPhotos=clone(u.partPhotos||{});put("units",o);close();nav("#/unit/"+o.id);};
+   ov.querySelector("[data-c]").onclick=()=>{close();A.cardSheet(id);};
+   ov.querySelector("[data-s]").onclick=()=>{close();A.exportUnit(id);};
+   ov.querySelector("[data-l]").onclick=()=>{close();A.saveToLib(id);};
    ov.querySelector("[data-r]").onclick=async()=>{if(!(await askConfirm(t("confirmDel",{x:u.name})))) return;remove("units",id);close();nav("#/army/"+u.armyId);};}});},
+ async exportUnit(id){const u=S.units.get(id);const a=S.armies.get(u.armyId);const su=shareableUnit(u);
+  const r=await shareBlob(new Blob([JSON.stringify(pack("unit",{armies:a?[{name:a.name,faction:a.faction,game:a.game}]:[],units:[su],paints:customPaintsOf(allSteps(su))}))],{type:"application/json"}),"paint-tracker-"+fileSafe(u.name)+".json","application/json");if(r==="ok") toast(t("saved"));},
+ async exportArmy(aid){const a=S.armies.get(aid);const us=unitsOf(aid).map(shareableUnit);const ar=clone(a);delete ar.updatedAt;
+  const r=await shareBlob(new Blob([JSON.stringify(pack("army",{armies:[ar],units:us,paints:customPaintsOf(us.flatMap(allSteps))}))],{type:"application/json"}),"paint-tracker-"+fileSafe(a.name)+".json","application/json");if(r==="ok") toast(t("saved"));},
+ async exportLib(ids){const es=(ids||[...S.lib.keys()]).map(k=>S.lib.get(k)).filter(Boolean).map(e=>{const o=clone(e);delete o.updatedAt;return o;});
+  const name=es.length===1?"paint-tracker-"+fileSafe(es[0].title)+".json":"paint-tracker-biblioteca.json";
+  const r=await shareBlob(new Blob([JSON.stringify(pack("lib",{lib:es,paints:customPaintsOf(es.flatMap(e=>e.steps||[]))}))],{type:"application/json"}),name,"application/json");if(r==="ok") toast(t("saved"));},
+ async cardSheet(id){const u=S.units.get(id);toast("…");const c=await drawCard(u);const url=c.toDataURL("image/png");const name="paint-tracker-"+fileSafe(u.name)+".png";
+  const blob=()=>new Promise(r=>c.toBlob(r,"image/png"));
+  openSheet({title:t("card"),body:`<div class="mu small" style="margin:4px 0 10px">${esc(t("cardHint"))}</div><img class="cardprev" src="${url}" alt="">`,foot:`<button class="btn" data-sv>⬇ ${esc(t("saveImg"))}</button><button class="btn pri" data-sh>⇪ ${esc(t("shareImg"))}</button>`,
+   onMount(ov){ov.querySelector("[data-sv]").onclick=async()=>{downloadBlob(await blob(),name);};
+    ov.querySelector("[data-sh]").onclick=async()=>{await shareBlob(await blob(),name,"image/png");};}});},
+ saveToLib(id){const u=S.units.get(id);const list=allSteps(u);const bOf=st=>(u.blocks||[]).find(b=>(b.steps||[]).includes(st));if(!list.length) return toast(t("noStepsSel"));const pf=unitPart[id];
+  openSheet({title:t("saveToLib"),body:`<div class="mu small" style="margin:4px 0 6px">${esc(t("pickSteps"))}</div>${list.map((st,k)=>`<label class="chk"><input type="checkbox" data-k="${k}" ${pf==null||(st.part||"").trim()===pf?"checked":""}><span class="grow small"><b>${esc(blockTitle(u,bOf(st)))}</b> · ${esc(stepsSummary(st))}</span></label>`).join("")}`,
+   foot:`<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("next"))} →</button>`,
+   onMount(ov,close){ov.querySelector("[data-ok]").onclick=()=>{const sel=[...ov.querySelectorAll("[data-k]")].filter(x=>x.checked).map(x=>list[+x.dataset.k]);if(!sel.length) return toast(t("noStepsSel"));
+     const parts=[...new Set(sel.map(s=>(s.part||"").trim()).filter(Boolean))];close();
+     A.libForm(null,{title:(parts.length===1?parts[0]+" · ":"")+u.name,author:(u.origin&&u.origin.author)||meta("author",""),photo:(u.photos||[])[0]||null,
+      steps:sel.map(s=>{const o=clone(s);o.id=uid();delete o.times;delete o.done;delete o.from;return o;})});};}});},
+ libForm(id,preset){const e=id?S.lib.get(id):Object.assign({author:meta("author","")},preset||{});let photo=e.photo||null;
+  openSheet({title:id?t("libEdit"):t("libNew"),body:`<label class="f">${esc(t("title"))}</label><input class="in" id="lt" value="${esc(e.title)}" placeholder="${LANG==="es"?"Piel pálida, Metal NMM dorado…":"Pale skin, Gold NMM…"}">
+   <label class="f">${esc(t("author"))}</label><input class="in" id="la" value="${esc(e.author)}"><label class="f">${esc(t("link"))}</label><input class="in" id="lu" type="url" inputmode="url" value="${esc(e.url)}" placeholder="https://…">
+   <label class="f">${esc(t("tags"))}</label><input class="in" id="lg" value="${esc((e.tags||[]).join(", "))}" placeholder="${esc(t("tagsHint"))}"><label class="f">${esc(t("photo"))}</label><div id="lp"></div>`,
+   foot:`${id?`<button class="btn bad" data-del>${esc(t("del"))}</button>`:""}<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
+   onMount(ov,close){const dp=()=>{$("#lp",ov).innerHTML=photo?`<img class="cover" src="${photo}" alt=""><button class="btn sm" data-rp>✕</button>`:`<button class="addph" data-pp>＋</button>`;};dp();
+    ov.addEventListener("click",async ev=>{if(ev.target.closest("[data-pp]")){const im=await pickImage();if(im){photo=im;dp();}}if(ev.target.closest("[data-rp]")){photo=null;dp();}
+     if(ev.target.closest("[data-del]")){if(!(await askConfirm(t("confirmDel",{x:e.title})))) return;remove("lib",id);close();nav("#/lib");route();}
+     if(ev.target.closest("[data-ok]")){const title=$("#lt",ov).value.trim();if(!title) return toast(t("required"));let url=$("#lu",ov).value.trim();if(url&&!/^https?:\/\//i.test(url)) url="https://"+url;
+      const o=Object.assign({id:id||uid(),createdAt:Date.now(),steps:[]},e,{title,author:$("#la",ov).value.trim(),url,tags:[...new Set($("#lg",ov).value.split(",").map(x=>x.trim()).filter(Boolean))],photo});put("lib",o);close();
+      if(!id&&preset) toast(t("savedToLib"));id?route():nav("#/libe/"+o.id);}});if(!id) setTimeout(()=>$("#lt",ov).focus(),50);}});},
+ libMenu(id){const e=S.lib.get(id);openSheet({title:e.title,body:`<div class="rowbtns"><button class="btn blk" data-e>✎ ${esc(t("libEdit"))}</button>${e.url?`<a class="btn blk" style="text-align:center;text-decoration:none" href="${esc(e.url)}" target="_blank" rel="noopener">🔗 ${esc(t("openSource"))}</a>`:""}<button class="btn blk" data-s>⇪ ${esc(t("exportEntry"))}</button><button class="btn bad blk" data-r>${esc(t("del"))}</button></div>`,
+  onMount(ov,close){ov.querySelector("[data-e]").onclick=()=>{close();A.libForm(id);};ov.querySelector("[data-s]").onclick=()=>{close();A.exportLib([id]);};
+   ov.querySelector("[data-r]").onclick=async()=>{if(!(await askConfirm(t("confirmDel",{x:e.title})))) return;remove("lib",id);close();nav("#/lib");};}});},
+ addMenu(id,bid){if(!S.lib.size) return A.stepForm(A.unitCtx(id),null,{block:bid});const u=S.units.get(id);const b=u.blocks.find(x=>x.id===bid);
+  openSheet({title:blockTitle(u,b),body:`<div class="rowbtns"><button class="btn blk pri" data-n>＋ ${esc(t("newStep"))}</button><button class="btn blk" data-l>📚 ${esc(t("fromLib"))}</button></div>`,
+   onMount(ov,close){ov.querySelector("[data-n]").onclick=()=>{close();A.stepForm(A.unitCtx(id),null,{block:bid});};ov.querySelector("[data-l]").onclick=()=>{close();A.libPick(id,bid);};}});},
+ libPick(id,bid){const u=S.units.get(id);const b=u.blocks.find(x=>x.id===bid);let q="";
+  openSheet({title:t("fromLib"),body:`<input class="in" id="lpq" placeholder="${esc(t("libSearch"))}" autocomplete="off"><div id="lpl" style="margin-top:8px"></div>`,
+   onMount(ov,close){const draw=()=>{const toks=norm(q).split(/\s+/).filter(Boolean);const res=libEntries().filter(e=>(e.steps||[]).length&&toks.every(x=>norm([e.title,e.author,(e.tags||[]).join(" ")].join(" ")).includes(x)));
+     $("#lpl",ov).innerHTML=res.map(e=>`<div class="card tap row" data-e="${e.id}">${libThumb(e)}<div class="grow"><div class="t ell">${esc(e.title)}</div><div class="mu small ell">${esc(e.author||"")}${e.author?" · ":""}${esc(nSteps(e.steps.length))}</div></div></div>`).join("")||`<div class="empty mu">${esc(t("noResults"))}</div>`;};
+    $("#lpq",ov).oninput=ev=>{q=ev.target.value;draw();};
+    ov.addEventListener("click",ev=>{const r=ev.target.closest("[data-e]");if(!r) return;const add=libCopy(S.lib.get(r.dataset.e));(b.steps=b.steps||[]).push(...add);add.forEach(x=>rememberPart(x.part));put("units",u);close();toast(t("addedToUnit",{n:add.length,x:blockTitle(u,b)}));route();});draw();}});},
+ useInUnit(id){const e=S.lib.get(id);const as=armies().filter(a=>unitsOf(a.id).length);if(!as.length) return toast(t("noUnits"));
+  openSheet({title:t("pickUnit"),body:as.map(a=>`<h2>${esc(a.name)}</h2>${unitsOf(a.id).map(u=>`<div class="card tap row" data-u="${u.id}"><div class="grow t ell">${esc(u.name)}</div><span class="mu small">${esc(nSteps(allSteps(u).length))}</span></div>`).join("")}`).join(""),
+   onMount(ov,close){ov.addEventListener("click",ev=>{const r=ev.target.closest("[data-u]");if(!r) return;const u=S.units.get(r.dataset.u);const add=libCopy(e);(u.blocks=u.blocks||[]).push({id:uid(),title:e.title,minis:null,steps:add});put("units",u);close();toast(t("addedToUnit",{n:add.length,x:u.name}));nav("#/unit/"+u.id);});}});},
+ setAuthor(v){setMeta("author",(v||"").trim());toast(t("saved"));},
+ async phaseAdd(){const n=await askText(t("addPhase"),t("phaseName"),"");if(!n) return;setMeta("phases",phases().concat([{id:"c"+uid().slice(0,8),name:n}]));route();},
+ async phaseRen(id){const n=await askText(t("phase"),t("phaseName"),phaseName(id));if(!n) return;setMeta("phases",phases().map(p=>p.id===id?Object.assign({},p,{name:n}):p));route();},
+ phaseMv(id,d){const l=phases().slice();const i=l.findIndex(p=>p.id===id),j=i+d;if(i<0||j<0||j>=l.length) return;[l[i],l[j]]=[l[j],l[i]];setMeta("phases",l);route();},
+ async phaseDel(id){if(!(await askConfirm(t("confirmDel",{x:phaseName(id)})))) return;setMeta("phases",phases().filter(p=>p.id!==id));route();},
+ partDel(x){setMeta("parts",customParts().filter(y=>y!==x));route();},
  setStatus(id,s){const u=S.units.get(id);u.status=s;put("units",u);route();},
  async addPhoto(id){const im=await pickImage();if(!im) return;const u=S.units.get(id);(u.photos=u.photos||[]).push(im);put("units",u);route();},
  photoView(id,i){const u=S.units.get(id);openSheet({title:t("photo"),body:`<img src="${u.photos[i]}" style="width:100%;border-radius:12px" alt="">`,foot:`<button class="btn bad" data-r>${esc(t("del"))}</button><button class="btn" data-x>OK</button>`,
   onMount(ov,close){ov.querySelector("[data-r]").onclick=()=>{u.photos.splice(i,1);put("units",u);close();route();};}});},
- zoneForm(id,zid){const u=S.units.get(id);const z=zid?u.zones.find(x=>x.id===zid):{};let photo=z.photo||null;
-  openSheet({title:zid?t("editZone"):t("newZone"),body:`<label class="f">${esc(t("zoneName"))}</label><input class="in" id="zn" value="${esc(z.name)}"><label class="f">${esc(t("refPhoto"))}</label><div id="zp"></div>
-   ${zid?`<div class="row" style="margin-top:12px"><button class="btn sm" data-up>↑ ${esc(t("moveUp"))}</button><button class="btn sm" data-dn>↓ ${esc(t("moveDown"))}</button></div>`:""}`,
-   foot:`${zid?`<button class="btn bad" data-del>${esc(t("del"))}</button>`:""}<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
-   onMount(ov,close){const dp=()=>{$("#zp",ov).innerHTML=photo?`<img class="cover" src="${photo}" alt=""><button class="btn sm" data-rp>✕</button>`:`<button class="addph" data-pp>＋</button>`;};dp();
-    const mv=d=>{const i=u.zones.indexOf(z),j=i+d;if(j<0||j>=u.zones.length) return;[u.zones[i],u.zones[j]]=[u.zones[j],u.zones[i]];put("units",u);close();route();};
-    ov.addEventListener("click",async e=>{if(e.target.closest("[data-pp]")){const im=await pickImage();if(im){photo=im;dp();}}
-     if(e.target.closest("[data-rp]")){photo=null;dp();}if(e.target.closest("[data-up]")) mv(-1);if(e.target.closest("[data-dn]")) mv(1);
-     if(e.target.closest("[data-del]")){if(!(await askConfirm(t("confirmDel",{x:z.name})))) return;u.zones=u.zones.filter(x=>x.id!==zid);put("units",u);close();route();}
-     if(e.target.closest("[data-ok]")){const name=$("#zn",ov).value.trim();if(!name) return toast(t("required"));
-      if(zid){z.name=name;z.photo=photo;}else{(u.zones=u.zones||[]).push({id:uid(),name,photo,steps:[]});}put("units",u);close();route();}});
-    if(!zid) setTimeout(()=>$("#zn",ov).focus(),50);}});},
- stepForm(id,zid,sid){const u=S.units.get(id);const z=u.zones.find(x=>x.id===zid);const orig=sid?z.steps.find(x=>x.id===sid):null;
-  const st=orig?clone(orig):{technique:(z.steps||[]).length?"layer":"base",items:[],note:"",photo:null};
-  openSheet({title:sid?t("editStep"):t("newStep"),body:`<label class="f">${esc(t("technique"))}</label><select class="in" id="stt">${Object.keys(TECH.es).map(k=>`<option value="${k}" ${st.technique===k?"selected":""}>${esc(tech(k))}</option>`).join("")}</select>
+ partFilter(id,p){unitPart[id]=p;route();},
+ async partPhoto(id,part){const u=S.units.get(id);u.partPhotos=u.partPhotos||{};const cur=u.partPhotos[part];
+  if(cur){openSheet({title:t("partPhoto",{x:part}),body:`<img src="${cur}" style="width:100%;border-radius:12px" alt="">`,foot:`<button class="btn bad" data-r>${esc(t("del"))}</button><button class="btn" data-c>✎</button><button class="btn" data-x>OK</button>`,
+   onMount(ov,close){ov.querySelector("[data-r]").onclick=()=>{delete u.partPhotos[part];put("units",u);close();route();};ov.querySelector("[data-c]").onclick=async()=>{const im=await pickImage();if(im){u.partPhotos[part]=im;put("units",u);}close();route();};}});return;}
+  const im=await pickImage();if(!im) return;u.partPhotos[part]=im;put("units",u);route();},
+ unitCtx(id){const u=S.units.get(id);const B=()=>(u.blocks=u.blocks||[]);
+  const loc=st=>{for(const b of B()){const i=(b.steps||[]).indexOf(st);if(i>=0) return {b,i};}return null;};
+  return {u,blocks:B,find:sid=>{for(const b of B()){const s=(b.steps||[]).find(x=>x.id===sid);if(s) return s;}return null;},
+   blockOf:st=>{const l=loc(st);return l&&l.b;},
+   lastOf:bid=>{const b=B().find(x=>x.id===bid)||B()[B().length-1];return b&&(b.steps||[]).slice(-1)[0];},
+   add:(st,bid)=>{let b=B().find(x=>x.id===bid)||B()[B().length-1];if(!b){b={id:uid(),title:titleSuggestions()[0]||"",minis:null,steps:[]};B().push(b);}(b.steps=b.steps||[]).push(st);},
+   remove:st=>{const l=loc(st);if(l) l.b.steps.splice(l.i,1);},
+   moveTo:(st,bid)=>{const l=loc(st);const nb=B().find(x=>x.id===bid);if(!l||!nb||l.b===nb) return;l.b.steps.splice(l.i,1);(nb.steps=nb.steps||[]).push(st);},
+   move:(st,d)=>{const l=loc(st);if(!l) return false;const bs=B(),bi=bs.indexOf(l.b),j=l.i+d;
+    if(j>=0&&j<l.b.steps.length){[l.b.steps[l.i],l.b.steps[j]]=[l.b.steps[j],l.b.steps[l.i]];return true;}
+    const nb=bs[bi+d];if(!nb) return false;l.b.steps.splice(l.i,1);nb.steps=nb.steps||[];if(d<0) nb.steps.push(st);else nb.steps.unshift(st);return true;},
+   save:()=>put("units",u),count:u.count||1,times:true};},
+ libCtx(id){const e=S.lib.get(id);const L=()=>(e.steps=e.steps||[]);
+  return {blocks:null,find:sid=>L().find(x=>x.id===sid),blockOf:()=>null,lastOf:()=>L().slice(-1)[0],add:st=>L().push(st),remove:st=>{const i=L().indexOf(st);if(i>=0) L().splice(i,1);},moveTo:()=>{},
+   move:(st,d)=>{const l=L(),i=l.indexOf(st),j=i+d;if(i<0||j<0||j>=l.length) return false;[l[i],l[j]]=[l[j],l[i]];return true;},save:()=>put("lib",e),count:1,times:false};},
+ stepForm(ctx,sid,preset){const orig=sid?ctx.find(sid):null;preset=preset||{};const last=ctx.lastOf(preset.block);
+  const st=orig?clone(orig):{technique:last?"layer":"base",items:[],note:"",photo:null,part:preset.part!=null?preset.part:(last?last.part||"":"")};
+  const curB=orig?ctx.blockOf(orig):null;let bid=curB?curB.id:(preset.block||(ctx.blocks&&ctx.blocks().length?ctx.blocks()[ctx.blocks().length-1].id:""));
+  const sug=partSuggestions();const bl=ctx.blocks?ctx.blocks():[];
+  openSheet({title:sid?t("editStep"):t("newStep"),body:`<label class="f">${esc(t("part"))}</label><input class="in" id="stpa" list="stpl" value="${esc(st.part||"")}" placeholder="${esc(t("wholeMini"))}" autocomplete="off"><datalist id="stpl">${sug.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+   <div class="seg" id="stps" style="margin-top:6px"><button data-ps="" class="${st.part?"":"on"}">${esc(t("wholeMini"))}</button>${sug.map(x=>`<button data-ps="${esc(x)}" class="${(st.part||"")===x?"on":""}">${esc(x)}</button>`).join("")}</div>
+   <label class="f">${esc(t("technique"))}</label><select class="in" id="stt">${Object.keys(TECH.es).map(k=>`<option value="${k}" ${st.technique===k?"selected":""}>${esc(tech(k))}</option>`).join("")}</select>
    <label class="f">${esc(t("paintsMix"))}</label><div id="sti"></div><button class="btn sm" data-ap>＋ ${esc(t("addPaint"))}</button>
    <label class="f">${esc(t("note"))}</label><textarea class="in" id="stn" placeholder="${LANG==="es"?"Diluido 1:1, solo en los bordes…":"Thinned 1:1, edges only…"}">${esc(st.note)}</textarea>
    <label class="f">${esc(t("photo"))}</label><div id="stp"></div>
-   <label class="f">⏱ ${esc(t("time"))}</label><div id="stm"></div>
+   ${ctx.times?`<label class="f">⏱ ${esc(t("time"))}</label><div id="stm"></div>
    <div class="mu small" style="margin-bottom:6px">${esc(t("manualHint"))}</div>
-   <div class="row" style="align-items:flex-end"><div class="grow"><div class="mu small">${esc(t("minutes"))}</div><input class="in" id="stmm" type="number" min="1" inputmode="decimal" placeholder="25"></div><div class="grow"><div class="mu small">${esc(t("batch"))} (${esc(t("minis"))})</div><input class="in" id="stmn" type="number" min="1" inputmode="numeric" value="${esc(u.count||1)}"></div><button class="btn sm" data-at style="padding:10px 12px">＋ ${esc(t("addTime"))}</button></div>
-   ${sid?`<div class="row" style="margin-top:12px"><button class="btn sm" data-up>↑ ${esc(t("moveUp"))}</button><button class="btn sm" data-dn>↓ ${esc(t("moveDown"))}</button></div>`:""}`,
+   <div class="row" style="align-items:flex-end"><div class="grow"><div class="mu small">${esc(t("minutes"))}</div><input class="in" id="stmm" type="number" min="1" inputmode="decimal" placeholder="25"></div><div class="grow"><div class="mu small">${esc(t("batch"))} (${esc(t("minis"))})</div><input class="in" id="stmn" type="number" min="1" inputmode="numeric" value="${esc(curB||bid?bMinis(ctx.u,curB||bl.find(b=>b.id===bid)):ctx.count||1)}"></div><button class="btn sm" data-at style="padding:10px 12px">＋ ${esc(t("addTime"))}</button></div>`:""}
+   ${st.src?`<div class="mu small" style="margin-top:10px">↳ ${esc(t("basedOn"))}: ${esc(st.src.title||"")}${st.src.author?" · "+esc(st.src.author):""}${st.src.url?` · <a href="${esc(st.src.url)}" target="_blank" rel="noopener">🔗</a>`:""}</div>`:""}
+`,
    foot:`${sid?`<button class="btn bad" data-del>${esc(t("del"))}</button>`:""}<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
-   onMount(ov,close){const sync=()=>{st.technique=$("#stt",ov).value;st.note=$("#stn",ov).value;ov.querySelectorAll("[data-pt]").forEach(inp=>{st.items[+inp.dataset.pt].parts=Math.max(0.1,parseFloat(inp.value)||1)})};
+   onMount(ov,close){
+    const sync=()=>{st.technique=$("#stt",ov).value;st.note=$("#stn",ov).value;st.part=$("#stpa",ov).value.trim();if($("#stbk",ov)) bid=$("#stbk",ov).value;ov.querySelectorAll("[data-pt]").forEach(inp=>{st.items[+inp.dataset.pt].parts=Math.max(0.1,parseFloat(inp.value)||1)})};
+    const markPart=()=>{const v=$("#stpa",ov).value.trim();ov.querySelectorAll("[data-ps]").forEach(b=>b.classList.toggle("on",b.dataset.ps===v));};
+    $("#stpa",ov).oninput=markPart;
     const di=()=>{const its=st.items;const mh=its.length>1?mixHex(its):null;$("#sti",ov).innerHTML=its.map((it,k)=>{const p=getPaint(it.paint);return `<div class="item">${swHtml(p.hex)}<div class="grow"><div class="ell">${esc(p.name)}</div><div class="mu small ell">${esc(p.brand)} ${esc(p.set)}</div></div>${its.length>1?`<input type="number" min="0.5" step="0.5" inputmode="decimal" data-pt="${k}" value="${esc(it.parts||1)}"><span class="mu small">${esc(t("parts"))}</span>`:""}<button class="ib" data-ri="${k}">✕</button></div>`}).join("")
       +(mh?`<div class="row mu small" style="margin:2px 0 8px">${esc(t("mix"))}: ${swHtml(mh,"lg")}</div>`:"");};
     const dp=()=>{$("#stp",ov).innerHTML=st.photo?`<img class="cover" src="${st.photo}" alt=""><button class="btn sm" data-rp>✕</button>`:`<button class="addph" data-pp>＋</button>`;};
-    const dt=()=>{const ts=st.times||[];$("#stm",ov).innerHTML=ts.map((r,k)=>`<div class="item"><div class="grow small">${esc(fmtDate(r.at))} · <b>${esc(fmtDur(r.sec))}</b> · ${esc(r.minis||1)} ${esc(t("minis"))} <span class="mu">(${esc(fmtDur(r.sec/Math.max(1,r.minis||1)))}${esc(t("perMini"))})</span></div><button class="ib" data-rt="${k}">✕</button></div>`).join("")||`<div class="mu small" style="margin-bottom:6px">${esc(t("timeHint"))}</div>`;};di();dp();dt();
+    const dt=()=>{if(!ctx.times) return;const ts=st.times||[];$("#stm",ov).innerHTML=ts.map((r,k)=>`<div class="item"><div class="grow small">${esc(fmtDate(r.at))} · <b>${esc(fmtDur(r.sec))}</b> · ${esc(r.minis||1)} ${esc(t("minis"))} <span class="mu">(${esc(fmtDur(r.sec/Math.max(1,r.minis||1)))}${esc(t("perMini"))})</span></div><button class="ib" data-rt="${k}">✕</button></div>`).join("")||`<div class="mu small" style="margin-bottom:6px">${esc(t("timeHint"))}</div>`;};di();dp();dt();
     $("#sti",ov).addEventListener("input",e=>{if(e.target.dataset.pt!=null){sync();const mh=st.items.length>1?mixHex(st.items):null;const el=$("#sti .row .sw",ov);if(el&&mh) el.style.background="#"+mh;}});
-    const mv=d=>{const i=z.steps.indexOf(orig),j=i+d;if(j<0||j>=z.steps.length) return;[z.steps[i],z.steps[j]]=[z.steps[j],z.steps[i]];put("units",u);close();route();};
+    const commitEdit=()=>{sync();rememberPart(st.part);Object.assign(orig,st);if(ctx.blocks&&curB&&bid!==curB.id) ctx.moveTo(orig,bid);};
+    const mv=d=>{commitEdit();ctx.move(orig,d);ctx.save();close();route();};
     ov.addEventListener("click",async e=>{
+     const ps=e.target.closest("[data-ps]");if(ps){$("#stpa",ov).value=ps.dataset.ps;markPart();return;}
      if(e.target.closest("[data-ap]")){sync();A.picker(k=>{st.items.push({paint:k,parts:1});di();});}
      const ri=e.target.closest("[data-ri]");if(ri){sync();st.items.splice(+ri.dataset.ri,1);di();}
      if(e.target.closest("[data-pp]")){const im=await pickImage();if(im){st.photo=im;dp();}}if(e.target.closest("[data-rp]")){st.photo=null;dp();}
      if(e.target.closest("[data-at]")){const m=parseFloat($("#stmm",ov).value);if(!(m>0)){$("#stmm",ov).focus();return toast(t("needMinutes"));}(st.times=st.times||[]).push({at:Date.now(),sec:Math.round(m*60),minis:Math.max(1,parseInt($("#stmn",ov).value)||1)});$("#stmm",ov).value="";dt();}
      const rt=e.target.closest("[data-rt]");if(rt){st.times.splice(+rt.dataset.rt,1);dt();}
      if(e.target.closest("[data-up]")) mv(-1);if(e.target.closest("[data-dn]")) mv(1);
-     if(e.target.closest("[data-del]")){if(!(await askConfirm(t("confirmDel",{x:tech(st.technique)})))) return;z.steps=z.steps.filter(x=>x.id!==sid);put("units",u);close();route();}
-     if(e.target.closest("[data-ok]")){sync();if(orig){Object.assign(orig,st);}else{st.id=uid();st.done=false;(z.steps=z.steps||[]).push(st);}put("units",u);close();route();}});}});},
+     if(e.target.closest("[data-del]")){if(!(await askConfirm(t("confirmDel",{x:tech(st.technique)})))) return;ctx.remove(orig);ctx.save();close();route();}
+     if(e.target.closest("[data-ok]")){if(orig) commitEdit();else{sync();rememberPart(st.part);st.id=uid();st.done=false;ctx.add(st,bid);}ctx.save();close();route();}});}});},
+ blockForm(id,bid){const u=S.units.get(id);const B=(u.blocks=u.blocks||[]);const b=bid?B.find(x=>x.id===bid):{title:"",minis:null};const sug=titleSuggestions();
+  openSheet({title:bid?t("editPhase"):t("addPhase"),body:`<label class="f">${esc(t("phaseTitle"))}</label><input class="in" id="bt" list="btl" value="${esc(b.title)}" autocomplete="off" placeholder="${esc(sug[0]||"")}"><datalist id="btl">${sug.map(x=>`<option value="${esc(x)}">`).join("")}</datalist>
+   <div class="seg" style="margin-top:6px">${sug.map(x=>`<button data-bs="${esc(x)}">${esc(x)}</button>`).join("")}</div>
+   <label class="f">${esc(t("phaseMinis"))}</label><input class="in" id="bm" type="number" min="1" inputmode="numeric" value="${b.minis?esc(b.minis):""}" placeholder="${esc(t("allMinis",{n:u.count||1}))}">
+   <div class="mu small" style="margin-top:6px">${esc(t("phaseMinisHint"))}</div>
+   ${bid?`<div class="row" style="margin-top:12px;flex-wrap:wrap"><button class="btn sm" data-dup>⧉ ${esc(t("duplicate"))}</button>${(b.steps||[]).length?`<button class="btn sm" data-lib>📚 ${esc(t("phaseToLib"))}</button>`:""}</div>`:""}`,
+   foot:`${bid?`<button class="btn bad" data-del>${esc(t("del"))}</button>`:""}<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("save"))}</button>`,
+   onMount(ov,close){const read=()=>{b.title=$("#bt",ov).value.trim();const m=parseInt($("#bm",ov).value);b.minis=m>0?m:null;};
+    ov.addEventListener("click",async e=>{const bs=e.target.closest("[data-bs]");if(bs){$("#bt",ov).value=bs.dataset.bs;return;}
+     const mv=d=>{read();const i=B.indexOf(b),j=i+d;if(j<0||j>=B.length) return;[B[i],B[j]]=[B[j],B[i]];put("units",u);close();route();};
+     if(e.target.closest("[data-up]")) mv(-1);if(e.target.closest("[data-dn]")) mv(1);
+     if(e.target.closest("[data-lib]")){read();put("units",u);close();route();A.libForm(null,{title:blockTitle(u,b)+" · "+u.name,author:(u.origin&&u.origin.author)||meta("author",""),photo:(u.photos||[])[0]||null,steps:(b.steps||[]).map(x=>{const o=clone(x);o.id=uid();delete o.times;delete o.done;delete o.from;return o;})});return;}
+     if(e.target.closest("[data-dup]")){read();const c=clone(b);c.id=uid();c.steps=copySteps(b.steps);B.splice(B.indexOf(b)+1,0,c);put("units",u);close();route();}
+     if(e.target.closest("[data-del]")){if((b.steps||[]).length&&!(await askConfirm(t("confirmDelPhase",{x:blockTitle(u,b),n:b.steps.length})))) return;B.splice(B.indexOf(b),1);put("units",u);close();route();}
+     if(e.target.closest("[data-ok]")){read();if(!bid){b.id=uid();b.steps=[];B.push(b);}put("units",u);close();route();if(!bid) A.stepForm(A.unitCtx(id),null,{block:b.id});}});
+    if(!bid) setTimeout(()=>$("#bt",ov).focus(),50);}});},
  picker(cb){const f={q:"",mode:"all",brand:"",set:"",ownFirst:true};
   openSheet({title:t("pickPaint"),body:`<input class="in" id="kq" placeholder="${esc(t("search"))}" autocomplete="off"><div class="row" style="margin-top:8px"><select class="in" id="kb"><option value="">${esc(t("allBrands"))}</option>${[...new Set(CAT.brands)].sort().map(b=>`<option>${esc(b)}</option>`).join("")}</select></div><div id="ksw"></div>
    <div class="seg" style="margin-top:8px">${["all","own","custom"].map(m=>`<button class="${m==="all"?"on":""}" data-m="${m}">${esc(t(m))}</button>`).join("")}<button data-new>＋ ${esc(t("newPaint"))}</button></div><div class="plist" id="kl"></div>`,
@@ -472,16 +733,27 @@ const A={
   if(!shared){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1000);}
   LS.set("lastExport",Date.now());if(location.hash.includes("settings")||location.hash===""||location.hash==="#/") route();},
  importData(){const i=document.createElement("input");i.type="file";i.accept=".json,application/json";i.onchange=async()=>{const f=i.files&&i.files[0];if(!f) return;
-  try{const d=JSON.parse(await f.text());if(d.app!=="paint-tracker"||!d.data) throw 0;let n=0;
+  let d;try{d=JSON.parse(await f.text());if(d.app!=="paint-tracker"||!d.data) throw 0;}catch(e){return toast(t("importErr"));}
+  try{if(d.kind==="unit"||d.kind==="army"||d.kind==="lib") return A.importShared(d);let n=0;
    (d.data.tomb||[]).forEach(tb=>{const cur=S[tb.store]&&S[tb.store].get(tb.ref);if(cur&&(cur.updatedAt||0)<=tb.at){S[tb.store].delete(tb.ref);idbOp(tb.store,os=>os.delete(tb.ref));}if(!S.tomb.has(tb.id)) put("tomb",tb,false);});
-   ["armies","units","paints","inv"].forEach(s=>(d.data[s]||[]).forEach(o=>{if(!o||!o.id) return;const tb=S.tomb.get(s+":"+o.id);if(tb&&tb.at>=(o.updatedAt||0)) return;const cur=S[s].get(o.id);if(!cur||(o.updatedAt||0)>(cur.updatedAt||0)){put(s,o,false);n++;}}));
+   ["armies","units","paints","inv","lib","meta"].forEach(s=>(d.data[s]||[]).forEach(o=>{if(!o||!o.id) return;const tb=S.tomb.get(s+":"+o.id);if(tb&&tb.at>=(o.updatedAt||0)) return;const cur=S[s].get(o.id);if(!cur||(o.updatedAt||0)>(cur.updatedAt||0)){if(s==="units") migrateUnit(o);put(s,o,false);n++;}}));
    toast(t("imported",{n}));route();}catch(e){toast(t("importErr"));}};i.click();},
+ importShared(d){const D=d.data;importPaints(D.paints);
+  if(d.kind==="lib"){let n=0;(D.lib||[]).forEach(e=>{if(!e||!e.id) return;if(S.lib.has(e.id)) e=Object.assign(clone(e),{id:uid()});if(!e.author&&d.author) e.author=d.author;(e.steps||[]).forEach(s=>rememberPart(s.part));put("lib",e);n++;});toast(t("importedLib",{n}));nav("#/lib");route();return;}
+  const fixAuthor=u=>{if(!u.origin&&d.author) u.origin={author:d.author};return u;};
+  if(d.kind==="army"){const src=(D.armies||[])[0]||{name:"?"};const a=Object.assign(clone(src),{id:uid(),createdAt:Date.now()});put("armies",a);(D.units||[]).forEach(u=>importUnitCopy(fixAuthor(u),a.id));toast(t("importedArmy"));nav("#/army/"+a.id);return;}
+  const u=(D.units||[])[0];if(!u) return toast(t("importErr"));fixAuthor(u);const srcA=(D.armies||[])[0];const as=armies();
+  openSheet({title:t("importAsk",{x:u.name}),body:`<label class="f">${esc(t("importTo"))}</label><select class="in" id="ia">${as.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join("")}<option value="_new" ${as.length?"":"selected"}>＋ ${esc(t("newArmyImport",{x:(srcA&&srcA.name)||t("newArmy")}))}</option></select>${u.origin&&u.origin.author?`<div class="mu small" style="margin-top:8px">${esc(t("recipeBy",{x:u.origin.author}))}</div>`:""}`,
+   foot:`<button class="btn" data-x>${esc(t("cancel"))}</button><button class="btn pri" data-ok>${esc(t("importBtn"))}</button>`,
+   onMount(ov,close){ov.querySelector("[data-ok]").onclick=()=>{let aid=$("#ia",ov).value;if(aid==="_new"){const a={id:uid(),createdAt:Date.now(),name:(srcA&&srcA.name)||t("newArmy"),faction:(srcA&&srcA.faction)||"",game:(srcA&&srcA.game)||""};put("armies",a);aid=a.id;}
+    const nu=importUnitCopy(u,aid);close();toast(t("importedUnit"));nav("#/unit/"+nu.id);};}});},
  async wipe(){if(!(await askConfirm(t("wipeConfirm")))) return;STORES.forEach(s=>{S[s].clear();idbOp(s,os=>os.clear());});LS.set("lastExport",0);nav("#/");route();}
 };
 function askConfirm(msg){return new Promise(res=>{let done=false;const ov=openSheet({title:"⚠️",body:`<div style="padding:8px 0 4px;font-size:16px">${esc(msg)}</div>`,foot:`<button class="btn" data-no>${esc(t("cancel"))}</button><button class="btn bad" data-yes>OK</button>`,
  onMount(ov,close){ov.querySelector("[data-yes]").onclick=()=>{done=true;close();res(true);};ov.querySelector("[data-no]").onclick=()=>{close();res(false);};}});
  new MutationObserver((m,o)=>{if(!ov.isConnected){o.disconnect();if(!done) res(false);}}).observe(document.body,{childList:true});});}
-function copyZones(zs){return clone(zs||[]).map(z=>{z.id=uid();z.steps=(z.steps||[]).map(s=>{s.from=s.from||s.id;s.id=uid();s.done=false;s.times=[];return s;});return z;});}
+function copySteps(ss){return clone(ss||[]).map(s=>{s.from=s.from||s.id;s.id=uid();s.done=false;s.times=[];return s;});}
+function copyBlocks(bs){return (bs||[]).map(b=>Object.assign(clone(b),{id:uid(),steps:copySteps(b.steps)}));}
 
 /* ---------- boot ---------- */
 (async function(){document.documentElement.lang=LANG;$("#app").innerHTML=`<div class="empty"><div class="big">🎨</div>${esc(t("app"))}</div>`;
